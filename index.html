@@ -1,974 +1,841 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1.0" />
-<meta name="robots" content="noindex,nofollow" />
-<title>Cockpit Onboarding CPP — 17/05/2026 — Patrick + Mateus</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Onboarding CPP · 17·05·2026 · 7 Cirurgiões</title>
+<meta name="description" content="Mapa de Onboarding · 7 cirurgiões · Cirurgião Particular Premium · 17 de Maio 2026">
+<meta name="theme-color" content="#0a0908">
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 <style>
-  :root{
-    --bg:#0a0a0a;
-    --bg-soft:#121212;
-    --bg-card:#161616;
-    --bg-card-hover:#1c1c1c;
-    --border:#2a2419;
-    --gold:#c9a35a;
-    --gold-dim:#8c7340;
-    --gold-bright:#e6c478;
-    --text:#e8e6e1;
-    --text-dim:#9a958a;
-    --text-faint:#5a564d;
-    --red:#d4574a;
-    --green:#7ab06a;
-    --blue:#6a9bd4;
-    --pato:#7a7a7a;
-    --urubu:#8c7340;
-    --gaviao:#c9a35a;
-    --aguia:#e6c478;
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  html{scroll-behavior:smooth}
-  body{
-    background:var(--bg);
-    color:var(--text);
-    font-family:'Inter',sans-serif;
-    line-height:1.55;
-    font-size:14px;
-    min-height:100vh;
-  }
-  /* ===== TOPO ===== */
-  .topbar{
-    position:sticky;top:0;z-index:50;
-    background:rgba(10,10,10,.92);
-    backdrop-filter:blur(12px);
-    border-bottom:1px solid var(--border);
-    padding:14px 32px;
-    display:flex;justify-content:space-between;align-items:center;
-  }
-  .brand{font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--gold);letter-spacing:1px;font-weight:600}
-  .brand span{color:var(--text-dim);font-size:13px;margin-left:10px;font-family:'Inter',sans-serif;font-weight:400;letter-spacing:0}
-  .topnav{display:flex;gap:6px;font-size:11px;text-transform:uppercase;letter-spacing:1.5px}
-  .topnav a{
-    padding:7px 11px;border-radius:5px;background:var(--bg-soft);
-    color:var(--text-dim);text-decoration:none;border:1px solid var(--border);
-    transition:.18s;
-  }
-  .topnav a:hover{color:var(--gold);border-color:var(--gold-dim);background:var(--bg-card)}
+/* Tweaks específicos para o cockpit múltiplo */
+.timeline-cockpit{
+  display:grid;grid-template-columns:repeat(7,1fr);gap:14px;
+  max-width:1240px;margin:0 auto;padding:0 32px;
+}
+.slot-c{
+  background:var(--bg-3);border:1px solid var(--border);border-radius:14px;
+  padding:18px 12px;text-align:center;text-decoration:none;color:var(--text);
+  transition:.25s;display:flex;flex-direction:column;gap:8px;align-items:center;
+  position:relative;overflow:hidden;
+}
+.slot-c::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold-dark),transparent);
+}
+.slot-c:hover{border-color:var(--gold);transform:translateY(-4px);box-shadow:0 20px 40px -20px rgba(212,175,55,.3)}
+.slot-c .hr{font-family:var(--serif);font-size:1.9rem;color:var(--gold-bright);font-weight:600;line-height:1}
+.slot-c .nm{font-size:.78rem;color:var(--text-2);line-height:1.3;font-weight:500;min-height:2.2em}
+.slot-c .tg{
+  font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;font-weight:700;
+  padding:3px 9px;border-radius:100px;
+}
+.slot-c.has-call .tg{background:rgba(128,176,156,.12);color:var(--success);border:1px solid rgba(128,176,156,.3)}
+.slot-c.no-call .tg{background:rgba(224,123,103,.1);color:var(--danger);border:1px solid rgba(224,123,103,.3)}
+@media(max-width:880px){.timeline-cockpit{grid-template-columns:repeat(2,1fr)}}
 
-  /* ===== HEADER ===== */
-  .hero{
-    padding:64px 32px 40px;text-align:center;
-    background:radial-gradient(ellipse at top,rgba(201,163,90,.08),transparent 70%);
-    border-bottom:1px solid var(--border);
-  }
-  .hero h1{
-    font-family:'Cormorant Garamond',serif;
-    font-size:54px;color:var(--gold-bright);font-weight:700;
-    line-height:1.05;margin-bottom:14px;
-  }
-  .hero .sub{color:var(--text-dim);font-size:15px;max-width:720px;margin:0 auto 8px;letter-spacing:.3px}
-  .hero .date{color:var(--gold);font-size:13px;letter-spacing:3px;text-transform:uppercase;font-weight:500;margin-top:14px}
+/* Hero sem imagem - gradiente */
+.hero-cinema.no-image{background:linear-gradient(135deg,#0a0908,#1a1814 45%,#251b0a 100%)}
+.hero-cinema.no-image::before{display:none}
 
-  /* ===== STATS ===== */
-  .stats{
-    display:grid;grid-template-columns:repeat(4,1fr);gap:0;
-    border-bottom:1px solid var(--border);background:var(--bg-soft);
-  }
-  .stat{padding:24px;text-align:center;border-right:1px solid var(--border)}
-  .stat:last-child{border-right:none}
-  .stat .n{font-family:'Cormorant Garamond',serif;font-size:42px;color:var(--gold-bright);line-height:1;font-weight:600}
-  .stat .l{color:var(--text-faint);font-size:11px;text-transform:uppercase;letter-spacing:2px;margin-top:6px}
+/* Perguntas Universais */
+.sec-perguntas{
+  padding:90px 0 100px;
+  background:linear-gradient(180deg,transparent,rgba(212,175,55,.04));
+}
+.pergunta-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:0 56px;margin-top:36px;
+}
+@media(max-width:760px){.pergunta-grid{grid-template-columns:1fr}}
+.pergunta-list{list-style:none;counter-reset:p;padding:0}
+.pergunta-list li{
+  counter-increment:p;
+  padding:18px 0 18px 56px;position:relative;
+  font-family:var(--serif);font-size:1.08rem;line-height:1.55;color:var(--text-2);
+  border-bottom:1px solid var(--border);
+}
+.pergunta-list li:last-child{border-bottom:none}
+.pergunta-list li::before{
+  content:counter(p,decimal-leading-zero);
+  position:absolute;left:0;top:18px;
+  font-family:var(--serif);font-size:1.05rem;color:var(--gold);
+  font-weight:600;font-feature-settings:"tnum";width:38px;
+}
+.pergunta-list li strong{color:var(--text);font-weight:600;font-style:normal}
+.pergunta-list li.ouro{padding-left:62px}
+.pergunta-list li.ouro::after{
+  content:"★";position:absolute;left:36px;top:18px;color:var(--gold-bright);font-size:.95rem;
+}
 
-  /* ===== CRONOGRAMA ===== */
-  .schedule{
-    padding:40px 32px;background:var(--bg-soft);border-bottom:1px solid var(--border);
-  }
-  .schedule h2{
-    font-family:'Cormorant Garamond',serif;color:var(--gold);font-size:30px;
-    text-align:center;font-weight:600;margin-bottom:24px;
-  }
-  .timeline{
-    max-width:1200px;margin:0 auto;
-    display:grid;grid-template-columns:repeat(7,1fr);gap:8px;
-  }
-  .slot{
-    background:var(--bg-card);border:1px solid var(--border);border-radius:6px;
-    padding:14px 10px;text-align:center;text-decoration:none;color:var(--text);
-    transition:.2s;display:flex;flex-direction:column;gap:6px;
-  }
-  .slot:hover{background:var(--bg-card-hover);border-color:var(--gold-dim);transform:translateY(-2px)}
-  .slot .hr{font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--gold-bright);font-weight:600}
-  .slot .nm{font-size:11px;color:var(--text-dim);line-height:1.3}
-  .slot .tg{
-    font-size:9px;padding:2px 6px;border-radius:3px;letter-spacing:1px;text-transform:uppercase;
-    background:var(--bg-soft);color:var(--text-faint);margin:0 auto;
-  }
-  .slot.zerado{border-color:var(--red);border-style:dashed}
-  .slot.zerado .tg{background:rgba(212,87,74,.15);color:var(--red)}
-  .slot.calldone .tg{background:rgba(122,176,106,.15);color:var(--green)}
+/* Conquista placeholder pros 3 sem call */
+.sem-call{
+  background:linear-gradient(135deg,rgba(224,123,103,.06),rgba(224,123,103,.02));
+  border:1px solid rgba(224,123,103,.25);border-radius:18px;
+  padding:48px 56px;margin:36px 0;text-align:center;
+}
+.sem-call h4{
+  font-family:var(--serif);font-size:1.6rem;color:var(--text);
+  font-style:italic;font-weight:500;margin-bottom:18px;
+}
+.sem-call p{
+  font-family:var(--sans);font-size:1rem;color:var(--text-3);
+  letter-spacing:.04em;line-height:1.65;max-width:50ch;margin:0 auto;
+}
+.sem-call em{color:var(--gold-bright);font-style:italic}
 
-  /* ===== CARDS DE CIRURGIÃO ===== */
-  .cards{padding:48px 32px;max-width:1280px;margin:0 auto}
-  .card{
-    background:var(--bg-card);border:1px solid var(--border);border-radius:10px;
-    margin-bottom:36px;overflow:hidden;
-    box-shadow:0 4px 24px rgba(0,0,0,.4);
-  }
-  .card-head{
-    padding:22px 28px;
-    background:linear-gradient(90deg,rgba(201,163,90,.08),transparent);
-    border-bottom:1px solid var(--border);
-    display:grid;grid-template-columns:90px 1fr auto;gap:24px;align-items:center;
-  }
-  .time-bubble{
-    width:90px;height:90px;border-radius:50%;
-    background:radial-gradient(circle,rgba(201,163,90,.2),rgba(201,163,90,.05));
-    border:2px solid var(--gold-dim);
-    display:flex;flex-direction:column;align-items:center;justify-content:center;
-    font-family:'Cormorant Garamond',serif;color:var(--gold-bright);
-  }
-  .time-bubble .h{font-size:32px;font-weight:700;line-height:1}
-  .time-bubble .min{font-size:11px;color:var(--text-dim);font-family:'Inter',sans-serif;letter-spacing:1px;margin-top:2px}
-  .name-block h3{
-    font-family:'Cormorant Garamond',serif;font-size:30px;color:var(--text);
-    font-weight:600;line-height:1.1;
-  }
-  .name-block .meta{color:var(--text-dim);font-size:13px;margin-top:6px}
-  .name-block .meta span{color:var(--gold);margin:0 6px}
-  .scorebox{text-align:right;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
-  .score{
-    font-family:'Cormorant Garamond',serif;font-size:36px;color:var(--gold-bright);
-    line-height:1;font-weight:700;
-  }
-  .score small{font-size:14px;color:var(--text-faint);font-weight:400}
-  .tier{font-size:10px;letter-spacing:2px;text-transform:uppercase;padding:5px 12px;border-radius:3px;font-weight:600}
-  .tier-pato{background:rgba(122,122,122,.15);color:var(--pato);border:1px solid var(--pato)}
-  .tier-urubu{background:rgba(140,115,64,.15);color:var(--urubu);border:1px solid var(--urubu)}
-  .tier-gaviao{background:rgba(201,163,90,.15);color:var(--gaviao);border:1px solid var(--gaviao)}
-  .tier-aguia{background:rgba(230,196,120,.15);color:var(--aguia);border:1px solid var(--aguia)}
-  .origin{
-    font-size:10px;letter-spacing:1.5px;text-transform:uppercase;
-    color:var(--text-faint);
-  }
-  .origin.warn{color:var(--red)}
-  .origin.ok{color:var(--green)}
+/* Citações */
+.citacoes{display:grid;gap:24px;margin-top:36px}
+.cit{
+  background:var(--bg-3);border:1px solid var(--border-2);border-radius:14px;
+  padding:32px 36px;position:relative;
+}
+.cit::before{
+  content:'"';position:absolute;left:18px;top:-22px;
+  font-family:var(--serif);font-size:6rem;color:var(--gold);opacity:.4;line-height:1;
+}
+.cit p{
+  font-family:var(--serif);font-size:1.2rem;font-style:italic;line-height:1.5;
+  color:var(--text);
+}
+.cit .who{
+  display:block;font-family:var(--sans);font-size:.72rem;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--gold);margin-top:14px;font-weight:600;
+}
 
-  /* ===== CONTEÚDO DO CARD ===== */
-  .card-body{padding:28px;display:grid;grid-template-columns:1.4fr 1fr;gap:32px}
-  .body-left{display:flex;flex-direction:column;gap:24px}
-  .body-right{display:flex;flex-direction:column;gap:24px}
-  .section-label{
-    font-size:10px;text-transform:uppercase;letter-spacing:2.5px;
-    color:var(--gold);font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:8px;
-  }
-  .section-label::before{
-    content:"";width:18px;height:1px;background:var(--gold-dim);
-  }
-  .snapshot{
-    display:grid;grid-template-columns:repeat(2,1fr);gap:10px;
-  }
-  .kv{
-    padding:10px 12px;background:var(--bg-soft);border-radius:5px;
-    border-left:2px solid var(--gold-dim);
-  }
-  .kv .k{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-faint)}
-  .kv .v{font-size:13px;color:var(--text);margin-top:3px;font-weight:500}
-  .quote{
-    padding:18px 22px;background:var(--bg-soft);border-radius:6px;
-    border-left:3px solid var(--gold);font-style:italic;
-    color:var(--text);font-size:14px;line-height:1.55;
-  }
-  .quote .author{
-    display:block;font-style:normal;font-size:11px;color:var(--text-faint);
-    margin-top:8px;letter-spacing:1px;text-transform:uppercase;
-  }
-  .pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-  .pill{
-    font-size:11px;padding:4px 10px;border-radius:3px;background:var(--bg-soft);
-    color:var(--text-dim);border:1px solid var(--border);
-  }
-  .pill.warn{color:var(--red);border-color:var(--red);background:rgba(212,87,74,.08)}
-  .pill.good{color:var(--green);border-color:var(--green);background:rgba(122,176,106,.08)}
+/* DADOS VERIFICÁVEIS GRID */
+.dados-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:32px}
+.dado{
+  background:var(--bg-3);border:1px solid var(--border);border-left:3px solid var(--gold);
+  border-radius:10px;padding:18px 22px;
+}
+.dado .k{
+  font-family:var(--sans);font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--gold);font-weight:700;margin-bottom:6px;
+}
+.dado .v{font-family:var(--serif);font-size:1.12rem;color:var(--text);font-weight:500}
 
-  ul.actions{list-style:none}
-  ul.actions li{
-    padding:10px 0 10px 28px;position:relative;border-bottom:1px solid var(--border);
-    font-size:13px;color:var(--text);
-  }
-  ul.actions li:last-child{border:none}
-  ul.actions li::before{
-    content:counter(act);counter-increment:act;
-    position:absolute;left:0;top:10px;
-    width:20px;height:20px;border-radius:50%;
-    background:rgba(201,163,90,.15);border:1px solid var(--gold-dim);
-    color:var(--gold-bright);font-size:10px;font-weight:600;
-    display:flex;align-items:center;justify-content:center;font-family:'Inter',sans-serif;
-  }
-  ul.actions{counter-reset:act}
+/* Links rodapé do mentorado */
+.cards-links{
+  display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:48px;
+}
+.cards-links a{
+  font-family:var(--sans);font-size:.7rem;padding:10px 18px;border-radius:100px;
+  background:rgba(212,175,55,.06);border:1px solid var(--gold-dark);
+  color:var(--gold);letter-spacing:.16em;text-transform:uppercase;font-weight:600;
+}
+.cards-links a:hover{background:rgba(212,175,55,.15);color:var(--gold-bright)}
 
-  /* PERGUNTAS */
-  .questions{
-    background:var(--bg-soft);border-radius:8px;padding:20px;
-    border:1px solid var(--border);
-  }
-  .questions h4{
-    color:var(--gold-bright);font-family:'Cormorant Garamond',serif;
-    font-size:20px;margin-bottom:14px;font-weight:600;
-  }
-  .questions ol{list-style:none;counter-reset:q}
-  .questions ol li{
-    padding:10px 0 10px 34px;position:relative;
-    font-size:13px;color:var(--text);border-bottom:1px dashed rgba(255,255,255,.04);
-    line-height:1.5;
-  }
-  .questions ol li:last-child{border-bottom:none}
-  .questions ol li::before{
-    counter-increment:q;content:counter(q,decimal-leading-zero);
-    position:absolute;left:0;top:10px;
-    font-family:'Cormorant Garamond',serif;
-    color:var(--gold);font-size:14px;font-weight:700;letter-spacing:.5px;
-  }
-  .questions ol li strong{color:var(--gold-bright);font-weight:600}
-  .qstar{
-    color:var(--gold-bright);font-size:11px;margin-left:6px;
-  }
-
-  /* ATENÇÃO */
-  .alert{
-    background:rgba(212,87,74,.06);border:1px solid rgba(212,87,74,.3);
-    border-radius:6px;padding:14px 18px;
-  }
-  .alert .section-label{color:var(--red)}
-  .alert .section-label::before{background:var(--red)}
-  .alert ul{list-style:none;padding-left:0}
-  .alert ul li{padding:5px 0 5px 18px;position:relative;color:var(--text);font-size:13px;line-height:1.5}
-  .alert ul li::before{
-    content:"⚠";position:absolute;left:0;top:5px;color:var(--red);font-size:11px;
-  }
-
-  /* LINKS */
-  .links-row{
-    display:flex;flex-wrap:wrap;gap:8px;padding:18px 28px;
-    border-top:1px solid var(--border);background:var(--bg-soft);
-  }
-  .links-row a{
-    font-size:11px;padding:6px 12px;border-radius:4px;
-    background:var(--bg-card);border:1px solid var(--border);
-    color:var(--text-dim);text-decoration:none;letter-spacing:1px;
-    text-transform:uppercase;transition:.2s;
-  }
-  .links-row a:hover{color:var(--gold);border-color:var(--gold-dim)}
-
-  /* COMMON OPENING */
-  .common{
-    margin:48px 32px;max-width:1280px;margin-left:auto;margin-right:auto;
-    background:linear-gradient(135deg,rgba(201,163,90,.05),rgba(201,163,90,.02));
-    border:1px solid var(--gold-dim);border-radius:10px;padding:34px;
-  }
-  .common h2{
-    font-family:'Cormorant Garamond',serif;color:var(--gold-bright);
-    font-size:32px;font-weight:600;margin-bottom:16px;
-  }
-  .common p{color:var(--text);font-size:14px;margin-bottom:12px;line-height:1.7}
-  .common .block{
-    display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:24px;
-  }
-  .common .block div{
-    background:var(--bg-card);padding:18px;border-radius:6px;border:1px solid var(--border);
-  }
-  .common .block h5{color:var(--gold);font-size:11px;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}
-  .common .block p{font-size:12.5px;margin:0;color:var(--text-dim)}
-
-  /* FOOT */
-  .foot{
-    padding:30px 32px;text-align:center;border-top:1px solid var(--border);
-    color:var(--text-faint);font-size:12px;background:var(--bg-soft);
-  }
-  .foot strong{color:var(--gold)}
-
-  @media (max-width:980px){
-    .card-body{grid-template-columns:1fr}
-    .timeline{grid-template-columns:repeat(2,1fr)}
-    .stats{grid-template-columns:repeat(2,1fr)}
-    .stat:nth-child(2){border-right:none}
-    .common .block{grid-template-columns:1fr}
-    .hero h1{font-size:38px}
-    .card-head{grid-template-columns:1fr;text-align:center}
-    .scorebox{align-items:center}
-    .time-bubble{margin:0 auto}
-  }
+/* Separador entre mentorados */
+.divisor{
+  text-align:center;padding:80px 0;
+  background:radial-gradient(ellipse at center,rgba(212,175,55,.04),transparent 60%);
+}
+.divisor .sep{
+  display:inline-flex;align-items:center;gap:18px;
+  font-family:var(--serif);color:var(--gold);font-size:1.5rem;font-style:italic;
+}
+.divisor .sep span{width:80px;height:1px;background:var(--gold-dim);background:linear-gradient(90deg,transparent,var(--gold))}
+.divisor .sep span:last-child{background:linear-gradient(90deg,var(--gold),transparent)}
 </style>
 </head>
 <body>
 
-<!-- TOPO -->
-<div class="topbar">
-  <div class="brand">CPP <span>Cockpit Onboarding</span></div>
-  <div class="topnav">
-    <a href="#marianna">13h</a>
-    <a href="#watanabe">14h</a>
-    <a href="#rabesquine">15h</a>
-    <a href="#erica">16h</a>
-    <a href="#tanaka">17h</a>
-    <a href="#felipe">18h</a>
-    <a href="#juliana">19h</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <span class="brand">
+      <span class="brand-mark">CPP</span>
+      <span class="brand-text">Cirurgião Particular <span class="accent">Premium</span></span>
+    </span>
+    <span class="hora-tag">17·05·2026</span>
   </div>
-</div>
+</header>
 
-<!-- HERO -->
-<div class="hero">
-  <h1>Onboarding Maratona</h1>
-  <p class="sub">7 cirurgiões em 7 horas. Dossiês, decisões prévias, perguntas-chave e pontos de atenção.</p>
-  <p class="date">Domingo 17 de Maio de 2026</p>
-</div>
-
-<!-- STATS -->
-<div class="stats">
-  <div class="stat"><div class="n">7</div><div class="l">Onboardings</div></div>
-  <div class="stat"><div class="n">4</div><div class="l">com call prévia</div></div>
-  <div class="stat"><div class="n">3</div><div class="l">do pitch desafio</div></div>
-  <div class="stat"><div class="n">7h</div><div class="l">de maratona</div></div>
-</div>
+<!-- HERO PRINCIPAL DO COCKPIT -->
+<section class="sec hero-ops" style="padding-top:90px;border-top:0">
+  <div class="wrap-narrow">
+    <span class="eyebrow gold-eyebrow">Onboarding · Domingo 17 · Maio 2026</span>
+    <h1 class="hero-title" style="margin-top:24px">Mapa do <span class="gold">dia</span></h1>
+    <p class="hero-sub">Sete cirurgiões. Sete horas. Quatro vieram de call de diagnóstico. Três entraram no pitch do último dia do desafio. O que segue é cada um deles em sua própria voz — e o que ainda falta perguntar.</p>
+  </div>
+</section>
 
 <!-- CRONOGRAMA -->
-<div class="schedule">
-  <h2>Cronograma</h2>
-  <div class="timeline">
-    <a class="slot calldone" href="#marianna"><div class="hr">13h</div><div class="nm">Dra. Marianna<br>Monteiro</div><div class="tg">call</div></a>
-    <a class="slot calldone" href="#watanabe"><div class="hr">14h</div><div class="nm">Dr. Eduardo<br>Watanabe</div><div class="tg">call</div></a>
-    <a class="slot zerado" href="#rabesquine"><div class="hr">15h</div><div class="nm">Dr. Matheus<br>Rabesquine</div><div class="tg">desafio</div></a>
-    <a class="slot calldone" href="#erica"><div class="hr">16h</div><div class="nm">Dra. Érica<br>Ferreira</div><div class="tg">call</div></a>
-    <a class="slot zerado" href="#tanaka"><div class="hr">17h</div><div class="nm">Dr. Willian<br>Tanaka</div><div class="tg">desafio</div></a>
-    <a class="slot calldone" href="#felipe"><div class="hr">18h</div><div class="nm">Dr. Felipe<br>Bulhões</div><div class="tg">call</div></a>
-    <a class="slot zerado" href="#juliana"><div class="hr">19h</div><div class="nm">Dra. Juliana<br>Henrique</div><div class="tg">desafio</div></a>
-  </div>
-</div>
-
-<!-- COMMON OPENING -->
-<div class="common">
-  <h2>Abertura padrão de cada onboarding</h2>
-  <p>"Mentoria Cirurgião Particular Premium. Antes desta sessão, precisei te conhecer a fundo — sua realidade, seu time, seus números, suas dores e pra onde você quer ir. Algumas perguntas são confortáveis. Outras são as que ninguém te pergunta — e são justamente as que abrem o caminho. <strong>Quanto mais honesto, mais rápido o seu resultado.</strong>"</p>
-  <div class="block">
-    <div><h5>Os 4 pilares</h5><p>Identidade · Realidade Financeira · Pitch e Diferenciação · Mentalidade. Tudo o resto deriva.</p></div>
-    <div><h5>Pergunta-ouro 22</h5><p>"Em QUAL procedimento quer ser referência em 12 meses?" Sem isso, não há roadmap.</p></div>
-    <div><h5>Pergunta-ouro 56</h5><p>"De 0 a 10, o quão confortável está cobrando seu preço atual? Por que não é 10?" Trava real aparece aqui.</p></div>
-  </div>
-</div>
-
-<!-- CARDS -->
-<div class="cards">
-
-  <!-- 1. MARIANNA -->
-  <div class="card" id="marianna">
-    <div class="card-head">
-      <div class="time-bubble"><div class="h">13</div><div class="min">SEG-13H</div></div>
-      <div class="name-block">
-        <h3>Dra. Marianna Monteiro Vaz da Silva</h3>
-        <div class="meta">Cirurgia Bariátrica <span>•</span> Brasília/DF + Planaltina-GO <span>•</span> 24276-DF / RQE 18912</div>
-        <div class="origin ok" style="margin-top:8px;">CALL DIAGNÓSTICA 07/05 (gravação incompleta) • R$ 48k pago</div>
-      </div>
-      <div class="scorebox">
-        <div class="score">8<small>/10</small></div>
-        <span class="tier tier-gaviao">Gavião</span>
-      </div>
+<section class="sec" style="padding:30px 0 90px;border-top:0">
+  <div class="wrap" style="max-width:1240px;margin:0 auto">
+    <div class="timeline-cockpit">
+      <a class="slot-c has-call" href="#marianna"><div class="hr">13h</div><div class="nm">Dra. Marianna Monteiro</div><div class="tg">call</div></a>
+      <a class="slot-c has-call" href="#watanabe"><div class="hr">14h</div><div class="nm">Dr. Eduardo Watanabe</div><div class="tg">call</div></a>
+      <a class="slot-c no-call" href="#rabesquine"><div class="hr">15h</div><div class="nm">Dr. Matheus Rabesquine</div><div class="tg">desafio</div></a>
+      <a class="slot-c has-call" href="#erica"><div class="hr">16h</div><div class="nm">Dra. Érica Ferreira</div><div class="tg">call</div></a>
+      <a class="slot-c no-call" href="#tanaka"><div class="hr">17h</div><div class="nm">Dr. Willian Tanaka</div><div class="tg">desafio</div></a>
+      <a class="slot-c has-call" href="#felipe"><div class="hr">18h</div><div class="nm">Dr. Felipe Bulhões</div><div class="tg">call</div></a>
+      <a class="slot-c no-call" href="#juliana"><div class="hr">19h</div><div class="nm">Dra. Juliana Henrique</div><div class="tg">desafio</div></a>
     </div>
-    <div class="card-body">
-      <div class="body-left">
-        <div>
-          <div class="section-label">Snapshot</div>
-          <div class="snapshot">
-            <div class="kv"><div class="k">Faturamento estimado</div><div class="v">Indireto (via @emeinstituto)</div></div>
-            <div class="kv"><div class="k">Ticket bariátrica BSB</div><div class="v">R$ 25-45k (mercado)</div></div>
-            <div class="kv"><div class="k">Instagram</div><div class="v">@dra.marimonteirov · 8,4k seg</div></div>
-            <div class="kv"><div class="k">Pedigree</div><div class="v">Fellow Galvão · HUB · SBCBM</div></div>
-            <div class="kv"><div class="k">Modelo atual</div><div class="v">Equipe Instituto EME</div></div>
-            <div class="kv"><div class="k">Sub-nicho</div><div class="v">Bariátrica Y de Roux + Sleeve</div></div>
-          </div>
-        </div>
-        <div>
-          <div class="section-label">Dor central (hipótese)</div>
-          <div class="quote">"Sou fellow num serviço de referência, tenho 8k+ seguidores, mas continuo dependendo do volume do instituto pra faturar. Preciso transformar minha autoridade técnica em consultório próprio sem virar 'mais uma' bariátrica de Brasília."<span class="author">Dor de autonomia financeira e identidade própria</span></div>
-        </div>
-        <div>
-          <div class="section-label">3 ações estratégicas (30 dias)</div>
-          <ul class="actions">
-            <li><strong>Sair do guarda-chuva EME</strong> — bio IG migra de "Bariátrica" pra ângulo único ("Bariátrica sem reganho" / "Cirurgia que devolve o corpo, não só o peso"). Linktree direto com agendamento próprio.</li>
-            <li><strong>Programa Marianna Monteiro 12 meses</strong> — empacotar bariátrica como programa (pré-op + cirurgia + pós-op 9m), nutri/psi parceiros, grupos quinzenais. Ticket R$ 35-45k vs R$ 25-30k avulso.</li>
-            <li><strong>5 reels/semana com Energia de Gavião</strong> — 1 por semana atacando Mounjaro/Ozempic. Doctoralia ativo, meta 100 reviews 5★ em 60d. Tráfego pago R$ 50/dia BSB+RIDE.</li>
-          </ul>
-        </div>
-      </div>
-      <div class="body-right">
-        <div class="questions">
-          <h4>Perguntas-chave (15)</h4>
-          <ol>
-            <li>Qual % do seu faturamento vem do Instituto EME vs sua marca pessoal hoje?</li>
-            <li>Quantas bariátricas/mês você opera (total) e quantas vieram do <strong>seu</strong> funil?</li>
-            <li>Ticket médio cirurgia bariátrica particular? Y de Roux vs Sleeve?</li>
-            <li>Quantos % são plano vs particular hoje?</li>
-            <li>Como é a relação com Dr. Galvão? Ele te dá liberdade pra crescer marca própria? <span class="qstar">⭐ delicado</span></li>
-            <li>Você está pronta pra cortar publico (deixar de ser "pra todo bariátrico" e virar "pra bariátrico que não quer reganhar")?</li>
-            <li>Em <strong>qual procedimento</strong> quer ser referência em 12 meses? Bariátrica em geral é grande demais. <span class="qstar">⭐ P22</span></li>
-            <li>De 0 a 10, o quão confortável está cobrando seu preço atual? Por que não é 10? <span class="qstar">⭐ P56</span></li>
-            <li>Qual a dor #1 do seu paciente bariátrico hoje? (suspeita: medo de reganhar)</li>
-            <li>Você tem protocolo de acompanhamento pós-op estruturado ou perde paciente após 6 meses?</li>
-            <li>Quem trabalha com você fora do EME? (Secretária, social media, gestora?)</li>
-            <li>Quanto investe em marketing/mês hoje? Onde gasta?</li>
-            <li>Tem time pra produzir 5 reels/semana ou precisa contratar?</li>
-            <li>Última objeção "tá caro" que ouviu — o que respondeu?</li>
-            <li>Onde quer estar em 12 meses: faturamento, modelo, % particular?</li>
-          </ol>
-        </div>
-        <div class="alert">
-          <div class="section-label">Pontos de atenção</div>
-          <ul>
-            <li>Galvão é chefe direto — competir politicamente exige tato</li>
-            <li>Brasília tem 50+ bariátricos disputando — diferenciação é vida ou morte</li>
-            <li>Tom IG ainda jovem/leve, não combina com ticket Premium R$ 35k+</li>
-            <li>Gravação da diagnóstica não foi capturada — vamos partir do zero nos números</li>
-          </ul>
-        </div>
-      </div>
+  </div>
+</section>
+
+<!-- ====================================================== -->
+<!-- 1. MARIANNA -->
+<!-- ====================================================== -->
+<article id="marianna">
+<section class="hero-cinema no-image">
+  <div class="hero-cinema-overlay"></div>
+  <div class="hero-cinema-content">
+    <div class="wrap-narrow">
+      <span class="hero-eyebrow gold-eyebrow">13:00 · Domingo 17 · Maio</span>
+      <h1 class="hero-name">Dra. Marianna Monteiro</h1>
+      <p class="hero-spec">Cirurgia Geral · Fellow em Cirurgia Bariátrica · 33 anos</p>
+      <p class="hero-local">Brasília · DF · CRM 24276-DF · RQE 18912</p>
+      <blockquote class="hero-quote"><p>Eu opero pelo plano, não sobra nada. Eu estou quebrada.</p></blockquote>
+      <div class="hero-conduzido"><span class="hero-conduzido-label">primeira call</span> diagnóstico em <strong>07 de Maio</strong></div>
     </div>
-    <div class="links-row">
+  </div>
+</section>
+
+<section class="sec sec-narrativa">
+  <div class="wrap-narrow">
+    <div class="sec-head">
+      <span class="eyebrow">Quem você é</span>
+      <h2 class="sec-h2">Em uma frase</h2>
+    </div>
+    <p class="narrativa-text">Você fez Cirurgia Geral em três anos e, durante a pandemia, fez fellowship em Cirurgia Bariátrica. Trabalhou quatro anos com a equipe do fellow ganhando <strong>oito mil reais por mês à disposição</strong>. Pediu pra entrar oficialmente na equipe, eles negaram. <em>Saiu há dois anos.</em> Hoje atende em consultório próprio na Asa Norte, opera em Planaltina-DF no <strong>hospital do seu pai</strong> — que é ortopedista e fez bariátrica, e que <em>te atravessa pacientes</em> cobrando R$ 12 mil quando você cobrou R$ 17 mil.</p>
+  </div>
+</section>
+
+<section class="sec sec-descobertas">
+  <div class="wrap-narrow">
+    <div class="sec-head">
+      <span class="eyebrow">O que você disse na call · 07/05</span>
+      <h2 class="sec-h2">Ponto a ponto</h2>
+    </div>
+    <ul class="descoberta-list">
+      <li>Atende em <strong>consultório próprio na Asa Norte</strong> (acabou de montar com financiamento, sala de infusão sendo montada).</li>
+      <li>Opera em <strong>Planaltina-DF</strong> no hospital do seu pai (hospital popular).</li>
+      <li>Consulta hoje: <strong>R$ 300</strong>.</li>
+      <li>Cirurgia bariátrica que cobra: <strong>R$ 16 mil</strong>. O pai atravessou um paciente seu por R$ 12 mil.</li>
+      <li>Honorário cirúrgico de equipe: <strong>R$ 8.900</strong> — sobra ~R$ 6 mil antes de impostos, gasolina, etc.</li>
+      <li>Convênios pagam <strong>R$ 3 mil ou R$ 7 mil pela equipe inteira</strong>. "Não sobra nada."</li>
+      <li>Está há dois anos sozinha. <strong>"Em contenção total, nem almoçando."</strong></li>
+      <li>Marketing: <strong>tráfego pago é a única coisa que faz</strong>.</li>
+      <li>Bariátrica caiu ~20% no mercado com canetas (Ozempic/Mounjaro). Grandes obesos (IMC 47-50) estão voltando agora.</li>
+      <li><strong>Nunca prescreveu caneta</strong> — pensa em começar com a sala de infusão.</li>
+      <li>Tem auxiliar novo (residente de geral) que ela está ensinando. Cobra R$ 650 do auxiliar + R$ 500 da instrumentadora.</li>
+      <li>Em Brasília só fazem bariátrica <strong>três equipes</strong>: Rafael, Renato, Ana Carolina.</li>
+      <li>Já fez <strong>duas mentorias antes</strong>.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap-narrow">
+    <div class="sec-head">
+      <span class="eyebrow">Citações</span>
+      <h2 class="sec-h2">Na sua voz</h2>
+    </div>
+    <div class="citacoes">
+      <div class="cit"><p>Eu opero pelo plano, não sobra nada. Eu fico te falando que eu estou quebrada.</p><span class="who">Dra. Marianna · 07/05/2026</span></div>
+      <div class="cit"><p>Cara, eu não aguento mais. Semana passada eu estava…</p><span class="who">Dra. Marianna · momento de exaustão</span></div>
+      <div class="cit"><p>Eu vendo o teu hospital mais caro e tu vende mais barato.</p><span class="who">o que ela disse ao pai dela</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec-perguntas">
+  <div class="wrap-narrow">
+    <div class="sec-head">
+      <span class="eyebrow">Perguntas universais · para hoje</span>
+      <h2 class="sec-h2">O que <em>ainda</em> falta perguntar</h2>
+      <p class="sec-lead">Bloco base do onboarding CPP. Use como roteiro — pula o que já está coberto, aprofunda o que ficou raso.</p>
+    </div>
+    <div class="pergunta-grid">
+      <ol class="pergunta-list">
+        <li>Faturamento bruto mensal hoje, somando todos os canais?</li>
+        <li>Split exato: <strong>% convênio · % particular · % plantão</strong>.</li>
+        <li>Quantas consultas/mês, dessas quantas são particulares?</li>
+        <li>Ticket médio: consulta particular · cirurgia bariátrica particular · cirurgia bariátrica convênio.</li>
+        <li>Volume mensal de bariátricas — particular vs convênio.</li>
+        <li class="ouro">Em qual procedimento quer ser <strong>referência em 12 meses</strong>?</li>
+        <li class="ouro">3 maiores <strong>DORES</strong> do paciente bariátrico antes de chegar até você?</li>
+      </ol>
+      <ol class="pergunta-list" start="8">
+        <li>3 maiores <strong>OBJEÇÕES</strong> dele antes de fechar?</li>
+        <li class="ouro">O que diferencia você das outras 3 equipes de Brasília?</li>
+        <li>Última objeção "tá caro" — o que você respondeu?</li>
+        <li class="ouro">De 0 a 10, <strong>conforto cobrando seus preços hoje</strong>. Por que não é 10?</li>
+        <li>Quem trabalha com você (auxiliar, secretária, mkt)?</li>
+        <li>Investimento mensal em tráfego — quanto e em qual canal?</li>
+        <li class="ouro">Onde quer estar em <strong>6 meses</strong> e <strong>12 meses</strong>?</li>
+      </ol>
+    </div>
+    <div class="cards-links">
       <a href="https://www.instagram.com/dra.marimonteirov/" target="_blank">Instagram</a>
       <a href="https://linktr.ee/dra.marimonteirov" target="_blank">Linktree</a>
       <a href="https://emeinstituto.com.br/" target="_blank">Instituto EME</a>
     </div>
   </div>
+</section>
+</article>
 
-  <!-- 2. WATANABE -->
-  <div class="card" id="watanabe">
-    <div class="card-head">
-      <div class="time-bubble"><div class="h">14</div><div class="min">SEG-14H</div></div>
-      <div class="name-block">
-        <h3>Dr. Eduardo Watanabe Castanheira</h3>
-        <div class="meta">Ortopedia + Cirurgia da Mão <span>•</span> Patos de Minas/MG <span>•</span> 27899-MG / RQE 12515-16</div>
-        <div class="origin ok" style="margin-top:8px;">CALL DIAGNÓSTICA 06/05 • R$ 48k boleto • 32 anos de carreira • Decano Unimed</div>
-      </div>
-      <div class="scorebox">
-        <div class="score">8,5<small>/10</small></div>
-        <span class="tier tier-gaviao">Gavião</span>
-      </div>
+<div class="divisor"><div class="sep"><span></span>14:00<span></span></div></div>
+
+<!-- ====================================================== -->
+<!-- 2. WATANABE -->
+<!-- ====================================================== -->
+<article id="watanabe">
+<section class="hero-cinema" style="--hero-bg: url('imagens/eduardo-watanabe.png');">
+  <div class="hero-cinema-overlay"></div>
+  <div class="hero-cinema-content">
+    <div class="wrap-narrow">
+      <span class="hero-eyebrow gold-eyebrow">14:00 · Domingo 17 · Maio</span>
+      <h1 class="hero-name">Dr. Eduardo Watanabe</h1>
+      <p class="hero-spec">Ortopedia · Cirurgia da Mão · 55 anos · 32 anos de carreira</p>
+      <p class="hero-local">Patos de Minas · MG · CRM 27899-MG · RQE 12516 (Ortopedia) · RQE 12515 (Mão)</p>
+      <blockquote class="hero-quote"><p>Trinta anos de prática. Decano da Unimed local. Discípulo direto do Dr. Pardini.</p></blockquote>
+      <div class="hero-conduzido"><span class="hero-conduzido-label">call diagnóstica</span> <strong>06 de Maio</strong> · fechado R$ 48k boleto</div>
     </div>
-    <div class="card-body">
-      <div class="body-left">
-        <div>
-          <div class="section-label">Snapshot</div>
-          <div class="snapshot">
-            <div class="kv"><div class="k">Faturamento atual</div><div class="v">R$ 70-80 mil/mês</div></div>
-            <div class="kv"><div class="k">Projeção 3-6m</div><div class="v">R$ 220 mil/mês</div></div>
-            <div class="kv"><div class="k">Volume cirúrgico</div><div class="v">~30 cirurgias/mês (25 conv / 5 part)</div></div>
-            <div class="kv"><div class="k">Consulta atual</div><div class="v">R$ 600 (há 6 meses)</div></div>
-            <div class="kv"><div class="k">Ticket particular</div><div class="v">R$ 5 mil → meta R$ 10 mil</div></div>
-            <div class="kv"><div class="k">Tráfego/mês</div><div class="v">R$ 3.840 (Google+IG+mkt)</div></div>
-          </div>
-          <div class="pills">
-            <span class="pill good">Linhagem Pardini</span>
-            <span class="pill good">Cidadão Honorífico Patos</span>
-            <span class="pill good">Presidente Unimed local</span>
-            <span class="pill good">CNPJ Ltda pronto p/ sucessão</span>
-            <span class="pill warn">Bio IG sem oferta</span>
-          </div>
-        </div>
-        <div>
-          <div class="section-label">Promessas já feitas (call 06/05)</div>
-          <div class="quote">Protocolo Mãos Livres: +R$ 15k no convênio + acompanhamento. Particular sobe pra R$ 10k. Contratar fisio fixa. Cortar lombalgia. Fechar consultório externo. Conteúdo IG: zero sangue, foco em transformação. Secretária envia briefing diário com perfil pré-consulta.<span class="author">Ele já espera o plano pronto</span></div>
-        </div>
-        <div>
-          <div class="section-label">3 ações estratégicas (30 dias)</div>
-          <ul class="actions">
-            <li><strong>Pitch Legado Institucional</strong> — "Quem é seu Pardini hoje? Quem você tá formando?" Vender continuidade, não consulta.</li>
-            <li><strong>Empilhar valor digital em 90 dias</strong> — bio IG nova com proposta de valor, série de 12 posts sobre casos resolvidos, abrir Doctoralia com reviews.</li>
-            <li><strong>Desenhar sucessão societária</strong> — mapear ortopedista jr da região como sócio, formalizar transferência gradual. "Quem assume se você parar amanhã?"</li>
-          </ul>
-        </div>
-      </div>
-      <div class="body-right">
-        <div class="questions">
-          <h4>Perguntas-chave (15)</h4>
-          <ol>
-            <li>Já listou os pacientes prioritários pro Protocolo Mãos Livres? Quantos esperam ouvir o novo preço?</li>
-            <li>Da reunião de 06/05 pra cá, já começou a turbinar posts? Já investiu R$ 30-40/dia?</li>
-            <li>Conseguiu gravar depoimentos de paciente em vídeo (antes/depois)?</li>
-            <li>O contrato do "Protocolo Mãos Livres" já está rascunhado? Quem escreve?</li>
-            <li>Sua secretária já entendeu o briefing diário com perfil dos pacientes? Treinamento feito?</li>
-            <li>Mudou algo do ambiente físico do consultório (maca, decoração)?</li>
-            <li>Quem você está pensando em treinar como sucessor? Tem nome em mente? <span class="qstar">⭐ legado</span></li>
-            <li>Como está a sua relação com a presidência da Unimed? Pretende sair? Em quanto tempo?</li>
-            <li>Em <strong>qual procedimento</strong> quer ser referência: túnel do carpo? rizartrose? trauma de mão? <span class="qstar">⭐ P22</span></li>
-            <li>De 0 a 10, o quão confortável cobrando R$ 10 mil pelo particular? <span class="qstar">⭐ P56</span></li>
-            <li>Quais 3 maiores objeções "tá caro" você ouviu na última semana?</li>
-            <li>Você se vê deixando o Hospital Antônio Dias (FHEMIG) ou é vinculo institucional?</li>
-            <li>Sua esposa atua na clínica? Você tem time fixo hoje (qual)?</li>
-            <li>Bloqueou agenda 06-07/Agosto Alphaville?</li>
-            <li>Vamos pensar em produto digital? Curso pra outros ortopedistas: "Como sair do convênio aos 50+"</li>
-          </ol>
-        </div>
-        <div class="alert">
-          <div class="section-label">Pontos de atenção</div>
-          <ul>
-            <li>Ele já tem plano detalhado — <strong>não criar mais coisa nova</strong>, validar execução</li>
-            <li>Janela curta — 5-10 anos pra colher legado (idade 55)</li>
-            <li>Reservado por natureza — extrair palpável, não emocional</li>
-            <li>Dependência política Unimed: cuidado ao sugerir saída brusca</li>
-          </ul>
-        </div>
-      </div>
+  </div>
+</section>
+
+<section class="sec sec-narrativa">
+  <div class="wrap-narrow">
+    <div class="sec-head">
+      <span class="eyebrow">Quem você é</span>
+      <h2 class="sec-h2">Em uma frase</h2>
     </div>
-    <div class="links-row">
+    <p class="narrativa-text">Você se formou em 1994 e fez fellowship em Cirurgia da Mão direto com o <strong>Dr. Arlindo Pardini</strong> — autor do livro-base brasileiro da especialidade. <em>Cidadão Patense Honorífico</em> desde 2017. Ex-Diretor-Presidente da Unimed Patos de Minas. CNPJ Ltda aberto em 2018 — estrutura pronta pra sócio. Trinta anos depois, ainda faz 30 cirurgias/mês — sendo 25 de convênio. Hoje fatura entre R$ 70 e 80 mil/mês e ano passado foi o pior financeiro da carreira.</p>
+  </div>
+</section>
+
+<section class="sec sec-descobertas">
+  <div class="wrap-narrow">
+    <div class="sec-head">
+      <span class="eyebrow">O que você disse na call · 06/05</span>
+      <h2 class="sec-h2">Ponto a ponto</h2>
+    </div>
+    <ul class="descoberta-list">
+      <li>Faturamento mensal hoje: <strong>R$ 70-80 mil</strong>.</li>
+      <li>Volume cirúrgico: <strong>~30 cirurgias/mês</strong> (25 convênio · 4-5 particulares).</li>
+      <li>Consulta atual: <strong>R$ 600</strong>, há 6 meses no mesmo valor.</li>
+      <li>Cirurgia particular: <strong>R$ 5 mil</strong> em média.</li>
+      <li>Composição do faturamento: <strong>60-70% particular · 30-40% convênio</strong> (Unimed principal).</li>
+      <li>Composição do volume: <strong>70-80% convênio · 20-30% particular</strong>.</li>
+      <li>Tráfego mensal: <strong>R$ 2.500 Google Ads · R$ 1.000 Instagram · R$ 340 marketing</strong>.</li>
+      <li>Mercado: referência regional para <strong>800 mil habitantes</strong> (Uberlândia a 210 km).</li>
+      <li>Rotina: trabalha seg-sex até 17h-18h, sem plantões, <strong>almoça em casa diariamente</strong>.</li>
+      <li><strong>Ano anterior foi o pior</strong> financeiramente, consumindo reservas.</li>
+      <li>Decisões fechadas: parar atender lombalgia · não investir em medicina regenerativa · consolidar no consultório do hospital.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap-narrow">
+    <div class="sec-head">
+      <span class="eyebrow">Promessas feitas na call</span>
+      <h2 class="sec-h2">O que <em>já foi</em> definido</h2>
+    </div>
+    <ul class="descoberta-list">
+      <li><strong>Protocolo Mãos Livres</strong> — fisioterapia domiciliar, nutricionista, dieta anti-inflamatória, grupo WhatsApp 24h, retornos sem custo.</li>
+      <li>Convênio: cobrar <strong>R$ 15 mil pelo protocolo</strong> além do honorário do convênio.</li>
+      <li>Particular: subir de R$ 5 mil para <strong>R$ 10 mil por cirurgia</strong>.</li>
+      <li>Contratar fisioterapeuta — R$ 3.500/mês ou R$ 100-150/sessão.</li>
+      <li>Aumentar consulta · turbinar posts R$ 30-40/dia · ajustar ambiente do consultório.</li>
+      <li>Secretária envia agenda detalhada diária com perfil dos pacientes.</li>
+      <li>Bloqueio: <strong>06-07/Agosto Alphaville</strong>.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec sec-perguntas">
+  <div class="wrap-narrow">
+    <div class="sec-head">
+      <span class="eyebrow">Perguntas universais · para hoje</span>
+      <h2 class="sec-h2">O que <em>ainda</em> falta perguntar</h2>
+    </div>
+    <div class="pergunta-grid">
+      <ol class="pergunta-list">
+        <li>Da call do dia 06 pra cá, qual a primeira ação concreta que você já implementou?</li>
+        <li>Já listou os primeiros pacientes pra oferecer o Protocolo Mãos Livres?</li>
+        <li>O contrato do Protocolo está rascunhado? Quem escreve?</li>
+        <li>Quem você tem em mente pra ser seu sucessor / sócio jr?</li>
+        <li class="ouro">Em qual procedimento quer ser <strong>referência em 12 meses</strong> — túnel do carpo? rizartrose? trauma de mão?</li>
+        <li class="ouro">3 maiores <strong>DORES</strong> do seu paciente premium hoje?</li>
+        <li>3 maiores <strong>OBJEÇÕES</strong> deles antes de fechar?</li>
+      </ol>
+      <ol class="pergunta-list" start="8">
+        <li class="ouro">O que diferencia você dos outros ortopedistas de Patos? <em>(além do nome Pardini)</em></li>
+        <li>Última objeção "tá caro" depois de você subir o preço. O que você respondeu?</li>
+        <li class="ouro">De 0 a 10, <strong>conforto cobrando R$ 10 mil</strong> no particular. Por que não é 10?</li>
+        <li>Sua esposa atua na clínica? Quem é o time fixo?</li>
+        <li>Pretende sair da diretoria da Unimed? Em quanto tempo?</li>
+        <li class="ouro">Onde quer estar em <strong>6 e 12 meses</strong> — faturamento e modelo?</li>
+        <li>Qual o legado que você quer deixar — curso, livro, sucessor?</li>
+      </ol>
+    </div>
+    <div class="cards-links">
       <a href="https://www.instagram.com/dr.eduardowatanabe/" target="_blank">Instagram</a>
       <a href="https://www.hnsf.com.br/corpoclinico/view/65" target="_blank">HNSF perfil</a>
     </div>
   </div>
+</section>
+</article>
 
-  <!-- 3. RABESQUINE -->
-  <div class="card" id="rabesquine">
-    <div class="card-head">
-      <div class="time-bubble"><div class="h">15</div><div class="min">SEG-15H</div></div>
-      <div class="name-block">
-        <h3>Dr. Matheus Moro Rabesquine</h3>
-        <div class="meta">Otorrinolaringologia + Rinoplastia <span>•</span> Santos/SP + Guarujá/SP <span>•</span> 125359-SP / RQE 44729</div>
-        <div class="origin warn" style="margin-top:8px;">PITCH ÚLTIMO DIA DESAFIO • R$ 48k cartão • Sem call prévia • Nome correto: Matheus (com H)</div>
-      </div>
-      <div class="scorebox">
-        <div class="score">6,5<small>/10</small></div>
-        <span class="tier tier-gaviao">Gavião</span>
-      </div>
+<div class="divisor"><div class="sep"><span></span>15:00<span></span></div></div>
+
+<!-- ====================================================== -->
+<!-- 3. RABESQUINE -->
+<!-- ====================================================== -->
+<article id="rabesquine">
+<section class="hero-cinema no-image">
+  <div class="hero-cinema-overlay"></div>
+  <div class="hero-cinema-content">
+    <div class="wrap-narrow">
+      <span class="hero-eyebrow gold-eyebrow">15:00 · Domingo 17 · Maio</span>
+      <h1 class="hero-name">Dr. Matheus Moro Rabesquine</h1>
+      <p class="hero-spec">Otorrinolaringologia · Rinoplastia (ABORL-CCF 2009)</p>
+      <p class="hero-local">Santos · SP + Guarujá · SP · CRM 125359-SP · RQE 44729</p>
+      <blockquote class="hero-quote"><p>Site próprio. Doctoralia com 189 avaliações cinco estrelas. Ainda sem call.</p></blockquote>
+      <div class="hero-conduzido"><span class="hero-conduzido-label">entrada</span> pelo <strong>pitch do último dia do desafio</strong></div>
     </div>
-    <div class="card-body">
-      <div class="body-left">
-        <div>
-          <div class="section-label">Snapshot</div>
-          <div class="snapshot">
-            <div class="kv"><div class="k">Consulta declarada</div><div class="v">R$ 550 (Doctoralia)</div></div>
-            <div class="kv"><div class="k">Ticket cirurgia</div><div class="v">Não publicado (18x sem juros)</div></div>
-            <div class="kv"><div class="k">Volume histórico</div><div class="v">+5.000 cirurgias (17 anos)</div></div>
-            <div class="kv"><div class="k">Instagram</div><div class="v">@matheus_rabesquine + @rinoplastiamatheus</div></div>
-            <div class="kv"><div class="k">Doctoralia</div><div class="v">189 reviews 5★ (ativo subutilizado)</div></div>
-            <div class="kv"><div class="k">Convênios</div><div class="v">14+ (convênio-dependente)</div></div>
-          </div>
-          <div class="pills">
-            <span class="pill good">Site próprio drmatheusrabesquine.com.br</span>
-            <span class="pill good">2 IGs segregados</span>
-            <span class="pill good">189 reviews 5★</span>
-            <span class="pill warn">Ticket invisível</span>
-            <span class="pill warn">14+ convênios</span>
-            <span class="pill warn">Mensagem dupla diluída</span>
-          </div>
-        </div>
-        <div>
-          <div class="section-label">Dor central (hipótese — confirmar)</div>
-          <div class="quote">"Volume sem precificação." 5.000 cirurgias com ticket invisível e 18x = médico de volume preso em ticket médio. Identidade dividida (otorrino funcional vs cirurgião estético) dilui mensagem. 189 reviews 5★ desconectados do funil.<span class="author">Otorrino fazendo rinoplastia = diferencial único não explorado</span></div>
-        </div>
-        <div>
-          <div class="section-label">3 ações estratégicas (30 dias)</div>
-          <ul class="actions">
-            <li><strong>17/05 onboarding</strong> — extrair ticket real, mix particular x convênio, % estética x funcional, faturamento, time, sonho. Confirmar grafia "Matheus" (corrigir Notion + WhatsApp + planilha).</li>
-            <li><strong>Diagnóstico de monetização até 24/05</strong> — cortar 5 piores convênios (~30% agenda), definir ticket cirurgia R$ 28-38k, nomear "Protocolo Rinoplastia Estruturada Otorrino — 360", conectar Doctoralia no site.</li>
-            <li><strong>Social proof e narrativa até 07/06</strong> — 30 antes/depois novos, segregar IGs (@rinoplastiamatheus pra produto, pessoal pra autoridade), 8 reels "rinoplastia por otorrino: por que é diferente".</li>
-          </ul>
-        </div>
-      </div>
-      <div class="body-right">
-        <div class="questions">
-          <h4>Perguntas-chave (15) — primeira call</h4>
-          <ol>
-            <li>Confirmar: é Matheus com H mesmo? Como prefere ser chamado?</li>
-            <li>Qual seu faturamento bruto mensal hoje (todos os canais)?</li>
-            <li>Split: % rinoplastia particular / % rinoplastia convênio / % otorrino funcional?</li>
-            <li>Ticket médio rinoplastia particular hoje? E o convênio paga quanto?</li>
-            <li>Quantas rinoplastias/mês opera hoje?</li>
-            <li>Por que ainda atende 14 convênios? Qual a função de cada um? <span class="qstar">⭐ corte</span></li>
-            <li>Os 2 IGs trabalham juntos ou competem? Tem equipe de conteúdo?</li>
-            <li>189 reviews 5★ no Doctoralia — você usa essas reviews no funil de venda?</li>
-            <li>Por que não publica preço de cirurgia? É estratégico ou trava?</li>
-            <li>Em <strong>qual procedimento</strong> quer ser referência em 12 meses? Rinoplastia primária? Revisão? <span class="qstar">⭐ P22</span></li>
-            <li>De 0 a 10, conforto cobrando hoje? Por que não é 10? <span class="qstar">⭐ P56</span></li>
-            <li>O Guarujá ainda compensa ou está virando dispersão? Quantos pacientes/mês lá?</li>
-            <li>Você tem sócio? Time? Anestesista fixo? Captador?</li>
-            <li>Como reage a "tá caro"? Tem script ou improvisa?</li>
-            <li>Onde quer estar em 12 meses — faturamento e modelo?</li>
-          </ol>
-        </div>
-        <div class="alert">
-          <div class="section-label">Pontos de atenção</div>
-          <ul>
-            <li><strong>Primeira call</strong> — não houve diagnóstico prévio. Hoje é dia de extrair TUDO</li>
-            <li>Página #22 do Notion já foi arquivada (duplicata). Oficial é Ordem 14</li>
-            <li>Já pagou R$ 48k — entrar com a postura: "você comprou o método, vamos aplicar"</li>
-            <li>Crítica única no Doctoralia: "exame muito breve" — confirmar se é pressa estrutural</li>
-            <li>Mensagem dupla (otorrino x estético): pedir pra ele escolher um lado</li>
-          </ul>
-        </div>
-      </div>
+  </div>
+</section>
+
+<section class="sec sec-narrativa">
+  <div class="wrap-narrow">
+    <div class="sec-head">
+      <span class="eyebrow">O que sabemos pelo público</span>
+      <h2 class="sec-h2">Os fatos verificáveis</h2>
     </div>
-    <div class="links-row">
+    <div class="dados-grid">
+      <div class="dado"><div class="k">Nome</div><div class="v">Matheus Moro Rabesquine</div></div>
+      <div class="dado"><div class="k">CRM · RQE</div><div class="v">125359-SP · 44729</div></div>
+      <div class="dado"><div class="k">Especialidade</div><div class="v">Otorrinolaringologia</div></div>
+      <div class="dado"><div class="k">Sub-nicho</div><div class="v">Rinoplastia / Rinosseptoplastia</div></div>
+      <div class="dado"><div class="k">Cidades</div><div class="v">Santos + Guarujá</div></div>
+      <div class="dado"><div class="k">Site oficial</div><div class="v">drmatheusrabesquine.com.br</div></div>
+      <div class="dado"><div class="k">Doctoralia</div><div class="v">189 avaliações · 5 estrelas</div></div>
+      <div class="dado"><div class="k">Consulta declarada</div><div class="v">R$ 550 (Doctoralia)</div></div>
+    </div>
+    <div class="sem-call">
+      <h4>Sem call de diagnóstico prévia.</h4>
+      <p>Entrou no pitch do último dia do Desafio. Hoje é a <em>primeira reunião</em> — tudo precisa ser extraído pela primeira vez.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec-perguntas">
+  <div class="wrap-narrow">
+    <div class="sec-head">
+      <span class="eyebrow">Perguntas universais · primeira call</span>
+      <h2 class="sec-h2">O <em>onboarding zero</em></h2>
+      <p class="sec-lead">Sem material prévio. Estas perguntas extraem o cenário completo na primeira hora.</p>
+    </div>
+    <div class="pergunta-grid">
+      <ol class="pergunta-list">
+        <li>Confirmar: é Matheus com H mesmo? Como prefere ser chamado?</li>
+        <li>Qual o faturamento bruto mensal hoje, somando Santos + Guarujá?</li>
+        <li>Split: <strong>% rinoplastia particular · % rinoplastia convênio · % otorrino funcional</strong>.</li>
+        <li>Ticket médio rinoplastia particular hoje. E o convênio paga quanto?</li>
+        <li>Quantas rinoplastias/mês opera hoje?</li>
+        <li>Por que ainda atende 14+ convênios? Qual a função de cada um?</li>
+        <li>Os 2 Instagrams trabalham juntos ou competem? Tem equipe de conteúdo?</li>
+      </ol>
+      <ol class="pergunta-list" start="8">
+        <li>189 reviews 5★ no Doctoralia — você usa essas reviews no funil de venda?</li>
+        <li>Por que não publica preço de cirurgia? É estratégico ou trava?</li>
+        <li class="ouro">Em qual procedimento quer ser <strong>referência em 12 meses</strong>: rinoplastia primária? revisão?</li>
+        <li class="ouro">3 maiores <strong>DORES</strong> do paciente de rinoplastia antes de chegar?</li>
+        <li class="ouro">O que <strong>DIFERENCIA</strong> você dos plásticos puros que fazem rinoplastia?</li>
+        <li class="ouro">De 0 a 10, <strong>conforto cobrando seu preço atual</strong>. Por que não é 10?</li>
+        <li class="ouro">Onde quer estar em <strong>6 e 12 meses</strong> — faturamento e modelo?</li>
+      </ol>
+    </div>
+    <div class="cards-links">
       <a href="https://drmatheusrabesquine.com.br" target="_blank">Site</a>
-      <a href="https://www.instagram.com/matheus_rabesquine/" target="_blank">IG pessoal</a>
-      <a href="https://www.instagram.com/rinoplastiamatheus/" target="_blank">IG produto</a>
+      <a href="https://www.instagram.com/matheus_rabesquine/" target="_blank">IG Pessoal</a>
+      <a href="https://www.instagram.com/rinoplastiamatheus/" target="_blank">IG Produto</a>
       <a href="https://www.doctoralia.com.br/matheus-moro-rabesquine/otorrino/santos" target="_blank">Doctoralia (189★)</a>
     </div>
   </div>
+</section>
+</article>
 
-  <!-- 4. ÉRICA -->
-  <div class="card" id="erica">
-    <div class="card-head">
-      <div class="time-bubble"><div class="h">16</div><div class="min">SEG-16H</div></div>
-      <div class="name-block">
-        <h3>Dra. Erica Cecília Arantes de Gerard Ferreira</h3>
-        <div class="meta">Ortopedia + Cirurgia da Mão <span>•</span> Santos + São Vicente/SP <span>•</span> 90.940-SP / RQE 20515</div>
-        <div class="origin ok" style="margin-top:8px;">CALL DIAGNÓSTICA 06/05 • R$ 38k cartão (preço desafio) • 25 anos de carreira • 100% particular</div>
-      </div>
-      <div class="scorebox">
-        <div class="score">8,5<small>/10</small></div>
-        <span class="tier tier-gaviao">Gavião</span>
-      </div>
+<div class="divisor"><div class="sep"><span></span>16:00<span></span></div></div>
+
+<!-- ====================================================== -->
+<!-- 4. ÉRICA -->
+<!-- ====================================================== -->
+<article id="erica">
+<section class="hero-cinema" style="--hero-bg: url('imagens/erica-ferreira.png');">
+  <div class="hero-cinema-overlay"></div>
+  <div class="hero-cinema-content">
+    <div class="wrap-narrow">
+      <span class="hero-eyebrow gold-eyebrow">16:00 · Domingo 17 · Maio</span>
+      <h1 class="hero-name">Dra. Érica Cecília Ferreira</h1>
+      <p class="hero-spec">Ortopedia · Cirurgia da Mão (AMB 2009) · Osteometabolismo · 25 anos de carreira</p>
+      <p class="hero-local">Santos + São Vicente · SP · CRM 90.940-SP · RQE 20515</p>
+      <blockquote class="hero-quote"><p>Se ela não der jeito, não tem jeito.</p></blockquote>
+      <div class="hero-conduzido"><span class="hero-conduzido-label">call diagnóstica</span> <strong>06 de Maio</strong> · fechado R$ 38k cartão</div>
     </div>
-    <div class="card-body">
-      <div class="body-left">
-        <div>
-          <div class="section-label">Snapshot</div>
-          <div class="snapshot">
-            <div class="kv"><div class="k">Consulta hoje</div><div class="v">R$ 450 (ortop) / R$ 600 (mão)</div></div>
-            <div class="kv"><div class="k">Meta consulta</div><div class="v">R$ 800-1.200</div></div>
-            <div class="kv"><div class="k">Doctoralia</div><div class="v">226 reviews 5★ (raro!)</div></div>
-            <div class="kv"><div class="k">Modelo</div><div class="v">100% particular (não atende plano)</div></div>
-            <div class="kv"><div class="k">Estrutura</div><div class="v">2 endereços (SV + Santos IMES)</div></div>
-            <div class="kv"><div class="k">Subespecialidade</div><div class="v">Mão AMB + Osteometabolismo (raro)</div></div>
-          </div>
-          <div class="pills">
-            <span class="pill good">226 reviews 5★</span>
-            <span class="pill good">100% particular já</span>
-            <span class="pill good">Executora rápida</span>
-            <span class="pill good">Marido alinhado (champanhe!)</span>
-            <span class="pill warn">Marca digital ≈ zero</span>
-            <span class="pill warn">Sem protocolo empacotado</span>
-          </div>
-        </div>
-        <div>
-          <div class="section-label">Já entregou no dia 04 do Desafio</div>
-          <div class="quote">5 consultas no dia + 1 protocolo Roy fechado R$ 360×12 = R$ 4.320. Primeira consulta de 1h+ desde formada. Paciente chorou: "nunca mais largo a senhora". Marido tomou champanhe no fechamento.<span class="author">Conexão emocional comprovada — matéria-prima do CPP</span></div>
-        </div>
-        <div>
-          <div class="section-label">3 ações estratégicas (30 dias)</div>
-          <ul class="actions">
-            <li><strong>Empacotar Protocolo Mão Premium (R$ 15-30k)</strong> — usar venda do Roy como caso zero, codificar método, programa 6-12 meses (cirurgia + reabilitação + osteometabolismo + retornos). Ticket alvo R$ 18k médio.</li>
-            <li><strong>Reconstruir presença digital (Mão 50+)</strong> — ativar domínio ericaferreira.com.br como landing + Instagram 3 pilares (caso clínico, conexão emocional, autoridade técnica). 226 reviews migradas pra site. Meta 90d: top 3 Google "ortopedista mão Santos".</li>
-            <li><strong>Subir consulta R$ 800-1.200 + funil de qualificação</strong> — paciente preenche formulário antes (filtra plano-disfarçado). Mesmo nº de consultas, ticket 2x.</li>
-          </ul>
-        </div>
-      </div>
-      <div class="body-right">
-        <div class="questions">
-          <h4>Perguntas-chave (15)</h4>
-          <ol>
-            <li>Quantos pacientes Roy você fechou desde o dia 04? Qual a taxa de conversão na consulta?</li>
-            <li>Já estruturou o "Protocolo Mão Premium" no papel? O que falta?</li>
-            <li>Faturamento mensal real hoje (após começar aplicar o método)?</li>
-            <li>Quantas cirurgias particulares/mês — média? Ticket médio?</li>
-            <li>Por que 2 endereços (SV + IMES Santos)? Vai consolidar? <span class="qstar">⭐ foco</span></li>
-            <li>Em <strong>qual procedimento</strong> quer ser referência: túnel do carpo? rizartrose? trauma? <span class="qstar">⭐ P22</span></li>
-            <li>Qual é o handle real do seu Instagram? Quantos seguidores hoje?</li>
-            <li>Você tem time? Quem cuida do social media? Secretária treinada?</li>
-            <li>De 0 a 10, conforto cobrando consulta R$ 800? Por que não é 10? <span class="qstar">⭐ P56</span></li>
-            <li>Já corrigiu seu cadastro WhatsApp ("CPP - Erica Santos" → Ferreira)?</li>
-            <li>3 maiores DORES dos seus pacientes de mão hoje? <span class="qstar">⭐ P41</span></li>
-            <li>Sua paciente que chorou — você capturou depoimento? Já está no IG?</li>
-            <li>Qual o orçamento mensal de marketing que está disposta a investir agora?</li>
-            <li>Em 12 meses, qual o modelo dos sonhos: clínica própria? franquia da marca?</li>
-            <li>Como o seu marido participa do negócio? Pode contribuir ativamente?</li>
-          </ol>
-        </div>
-        <div class="alert">
-          <div class="section-label">Pontos de atenção</div>
-          <ul>
-            <li><strong>Ela já está aplicando</strong> — não diluir energia em diagnóstico, focar em estrutura</li>
-            <li>Codificar o Protocolo Mão Premium é a maior alavanca (não improvisar mais)</li>
-            <li>2 endereços diluem marca — pressionar consolidação</li>
-            <li>Domínio ericaferreira.com.br só com email = ativo desperdiçado, ativar hoje</li>
-          </ul>
-        </div>
-      </div>
+  </div>
+</section>
+
+<section class="sec sec-narrativa">
+  <div class="wrap-narrow">
+    <div class="sec-head">
+      <span class="eyebrow">Quem você é</span>
+      <h2 class="sec-h2">Em uma frase</h2>
     </div>
-    <div class="links-row">
+    <p class="narrativa-text">Cirurgiã da Mão AMB com <strong>226 avaliações 5★ no Doctoralia</strong>. Há 25 anos de carreira. Atende em São Vicente (consultório próprio) e Santos (IMES). Não atende plano de saúde no consultório particular. Faz ambulatório SUS, CAPEP, Porto Seguro, Sul América, APAS — divididos pela semana. Faz raramente um rádio distal simples; opera <em>"as desgraça"</em> — fraturas complexas, reope, lesões que outros não pegam. Os neurocirurgiões da região mandam a família pra você operar.</p>
+  </div>
+</section>
+
+<section class="sec sec-descobertas">
+  <div class="wrap-narrow">
+    <div class="sec-head">
+      <span class="eyebrow">O que você disse na call · 06/05</span>
+      <h2 class="sec-h2">Ponto a ponto</h2>
+    </div>
+    <ul class="descoberta-list">
+      <li>Faturamento mensal: <strong>R$ 50-60 mil</strong> (varia com o volume cirúrgico).</li>
+      <li>Consulta hoje: <strong>R$ 1.000</strong> — subiu há pouco (era menos antes do Império).</li>
+      <li>Cirurgia hoje: <strong>R$ 12 mil</strong> (era R$ 8 mil antes).</li>
+      <li>Programa de R$ 12 mil inclui: <strong>3 meses de acompanhamento · 5 consultas presenciais · telefone pessoal · grupo WhatsApp com a secretária · curativo e raio-X por conta dela</strong>.</li>
+      <li>Procedimento mais frequente: <strong>síndrome do túnel do carpo</strong> — técnica "modificada de Gerardi" (sobrenome dela): corte de 1,5 cm pulpa digital · 8 minutos pele a pele.</li>
+      <li>Tipos de cirurgia: fratura, tendão, lesão ligamentar, mão complexa, reope.</li>
+      <li>Atende <strong>5 particulares na quinta à tarde</strong>.</li>
+      <li>Pacientes vêm <strong>só por indicação</strong> — zero marketing, nunca fez.</li>
+      <li>É <strong>referência regional para outros médicos</strong>; neurocirurgiões mandam família.</li>
+      <li>Não cobra adiantado — de 5 marcações, 1-2 faltam.</li>
+      <li>Entrou no Império em 28/11.</li>
+      <li>Filha estuda medicina.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap-narrow">
+    <div class="sec-head">
+      <span class="eyebrow">Citações</span>
+      <h2 class="sec-h2">Na sua voz</h2>
+    </div>
+    <div class="citacoes">
+      <div class="cit"><p>Eu não opero um rádio distal simples, bonitinho. Eu só opero as desgraça. Sou conhecida como: se ela não der jeito, não tem jeito.</p><span class="who">Dra. Érica · 06/05/2026</span></div>
+      <div class="cit"><p>Levo oito minutos de pele a pele. Se eu tiver que explicar pro residente, dez.</p><span class="who">Dra. Érica · sobre a técnica modificada de Gerardi</span></div>
+      <div class="cit"><p>Quem que opera a mão dos neurocirurgiões? Eu.</p><span class="who">Dra. Érica · sobre a reputação regional</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec-perguntas">
+  <div class="wrap-narrow">
+    <div class="sec-head">
+      <span class="eyebrow">Perguntas universais · para hoje</span>
+      <h2 class="sec-h2">O que <em>ainda</em> falta perguntar</h2>
+    </div>
+    <div class="pergunta-grid">
+      <ol class="pergunta-list">
+        <li>Do dia 06 pra cá, qual o faturamento real depois do reajuste de preço?</li>
+        <li>Quantos protocolos de R$ 12 mil já fechou desde então?</li>
+        <li>Por que <strong>2 endereços</strong> (SV + IMES)? Vai consolidar?</li>
+        <li>Qual o handle real do seu Instagram? Quantos seguidores?</li>
+        <li>Quem cuida do social media hoje? Secretária treinada pra atender particular?</li>
+        <li class="ouro">Em qual procedimento quer ser <strong>referência em 12 meses</strong>: túnel? rizartrose? reope?</li>
+        <li class="ouro">3 maiores <strong>DORES</strong> dos seus pacientes de mão hoje?</li>
+      </ol>
+      <ol class="pergunta-list" start="8">
+        <li>3 maiores <strong>OBJEÇÕES</strong> antes de fechar o programa de R$ 12 mil?</li>
+        <li class="ouro">O que <strong>DIFERENCIA</strong> você dos outros ortopedistas de Santos?</li>
+        <li>Última objeção "tá caro" depois do reajuste — o que você respondeu?</li>
+        <li class="ouro">De 0 a 10, <strong>conforto cobrando R$ 12 mil</strong>. Por que não é 10?</li>
+        <li>O domínio ericaferreira.com.br só tem email. Vai ativar como site?</li>
+        <li>Como o seu marido pode contribuir ativamente no negócio?</li>
+        <li class="ouro">Onde quer estar em <strong>6 e 12 meses</strong> — faturamento, modelo, clínica própria?</li>
+      </ol>
+    </div>
+    <div class="cards-links">
       <a href="https://www.doctoralia.com.br/erica-cecilia-arantes-gerard-ferreira/ortopedista-traumatologista/santos" target="_blank">Doctoralia (226★)</a>
       <a href="https://www.clinicaortocenter.com.br/corpo-clinico" target="_blank">Ortocenter</a>
     </div>
   </div>
+</section>
+</article>
 
-  <!-- 5. TANAKA -->
-  <div class="card" id="tanaka">
-    <div class="card-head">
-      <div class="time-bubble"><div class="h">17</div><div class="min">SEG-17H</div></div>
-      <div class="name-block">
-        <h3>Dr. Willian Yuji Kurihara Tanaka</h3>
-        <div class="meta">Cirurgia do Joelho + Medicina do Esporte <span>•</span> Foz do Iguaçu/PR <span>•</span> 28078-PR / TEOT 13704</div>
-        <div class="origin warn" style="margin-top:8px;">PITCH ÚLTIMO DIA DESAFIO • PIX confirmado noite 04 • Sem call prévia • Trilíngue</div>
-      </div>
-      <div class="scorebox">
-        <div class="score">7,5<small>/10</small></div>
-        <span class="tier tier-urubu">Urubu</span>
-      </div>
+<div class="divisor"><div class="sep"><span></span>17:00<span></span></div></div>
+
+<!-- ====================================================== -->
+<!-- 5. TANAKA -->
+<!-- ====================================================== -->
+<article id="tanaka">
+<section class="hero-cinema no-image">
+  <div class="hero-cinema-overlay"></div>
+  <div class="hero-cinema-content">
+    <div class="wrap-narrow">
+      <span class="hero-eyebrow gold-eyebrow">17:00 · Domingo 17 · Maio</span>
+      <h1 class="hero-name">Dr. Willian Yuji Kurihara Tanaka</h1>
+      <p class="hero-spec">Cirurgia do Joelho · Medicina do Esporte · Trilíngue</p>
+      <p class="hero-local">Foz do Iguaçu · PR · CRM 28078-PR · TEOT 13704 · RQE 19099</p>
+      <blockquote class="hero-quote"><p>IAMSPE. SBCJ. Chefe de residência. Médico oficial do Foz Cataratas Futsal.</p></blockquote>
+      <div class="hero-conduzido"><span class="hero-conduzido-label">entrada</span> pelo <strong>pitch do último dia do desafio</strong></div>
     </div>
-    <div class="card-body">
-      <div class="body-left">
-        <div>
-          <div class="section-label">Snapshot</div>
-          <div class="snapshot">
-            <div class="kv"><div class="k">Clínica</div><div class="v">Instituto do Joelho Foz</div></div>
-            <div class="kv"><div class="k">Sócio</div><div class="v">Dr. Luciano Taylor Auriglietti</div></div>
-            <div class="kv"><div class="k">Modelo</div><div class="v">100% particular</div></div>
-            <div class="kv"><div class="k">Idiomas</div><div class="v">PT + ES + EN (raríssimo)</div></div>
-            <div class="kv"><div class="k">Doctoralia</div><div class="v">10 reviews 5★ (subaproveitado)</div></div>
-            <div class="kv"><div class="k">Formação</div><div class="v">IAMSPE R4 Joelho + UNIOESTE</div></div>
-          </div>
-          <div class="pills">
-            <span class="pill good">IAMSPE/SBCJ (top 5% BR)</span>
-            <span class="pill good">Chefe Residência HMFI</span>
-            <span class="pill good">Médico oficial Cataratas Futsal</span>
-            <span class="pill good">Tri-fronteira BR/AR/PY</span>
-            <span class="pill warn">Conteúdo digital institucional</span>
-            <span class="pill warn">Sem funil claro</span>
-          </div>
-        </div>
-        <div>
-          <div class="section-label">Dor central (hipótese)</div>
-          <div class="quote">"Não é falta de credencial — é falta de tradução comercial da credencial." Top 5% BR em joelho, particular puro, trilíngue em cidade de fronteira. Mas o digital é institucional/médico-clássico. Deixa dinheiro na mesa por não posicionar como cirurgião premium da tri-fronteira.<span class="author">Provável trazer: "fila boa de convênio, particular inconsistente"</span></div>
-        </div>
-        <div>
-          <div class="section-label">3 ações estratégicas (30 dias)</div>
-          <ul class="actions">
-            <li><strong>Reposicionar "O cirurgião do joelho da tri-fronteira"</strong> — único IAMSPE/SBCJ + 3 idiomas em Foz. Combina autoridade técnica + vantagem geográfica única. Ninguém em SP/Curitiba copia.</li>
-            <li><strong>Funil de Artroplastia Premium</strong> — maior ticket do portfólio. Página "Prótese de joelho — você é candidato?", reel pillar cada 2 semanas com caso real, pedido sistemático de review (10 → 100 em 6 meses).</li>
-            <li><strong>Separar marcas pessoal × clínica</strong> — @williantnk (autoridade médico, top funnel) vs @institutodojoelhofoz (clínica/conversão, bottom funnel). Cross-promoção + lead magnet único.</li>
-          </ul>
-        </div>
-      </div>
-      <div class="body-right">
-        <div class="questions">
-          <h4>Perguntas-chave (15) — primeira call</h4>
-          <ol>
-            <li>Faturamento médio particular últimos 6 meses?</li>
-            <li>% consultas que convertem em cirurgia? % artroplastia × artroscopia?</li>
-            <li>Ticket médio: consulta · artroscopia · artroplastia? <span class="qstar">⭐ pricing</span></li>
-            <li>Quem capta hoje: indicação médica, indicação paciente, IG, Doctoralia, hospital?</li>
-            <li>Volume de pacientes estrangeiros (PY/AR) — explorar! <span class="qstar">⭐ fronteira</span></li>
-            <li>Sociedade com Dr. Luciano: como divide pacientes e receita?</li>
-            <li>Quanto roda em ads (se roda)? Quem gerencia?</li>
-            <li>Tem time de marketing/agenda? Quem agenda?</li>
-            <li>Em <strong>qual procedimento</strong> quer ser referência: artroplastia? medicina do esporte? <span class="qstar">⭐ P22</span></li>
-            <li>De 0 a 10, conforto cobrando seu preço atual? Por que não é 10? <span class="qstar">⭐ P56</span></li>
-            <li>Pacientes do Foz Cataratas Futsal — usa essa vitrine de algum jeito?</li>
-            <li>3 maiores dores dos seus pacientes 50+ com artrose?</li>
-            <li>Última objeção "tá caro" que ouviu — resposta?</li>
-            <li>Tempo livre por semana pra implementar mudanças?</li>
-            <li>Onde quer estar em 12 meses — faturamento, modelo?</li>
-          </ol>
-        </div>
-        <div class="alert">
-          <div class="section-label">Pontos de atenção</div>
-          <ul>
-            <li><strong>Primeira call</strong> — não houve diagnóstico. Hoje extrair TUDO</li>
-            <li>Pode ser Águia em formação OU Urubu confortável — descobrir hoje</li>
-            <li>Trilíngue + fronteira = vantagem única no CPP, não desperdiçar</li>
-            <li>10 reviews em 10 anos = não pede review sistematicamente (corrigir)</li>
-          </ul>
-        </div>
-      </div>
+  </div>
+</section>
+
+<section class="sec sec-narrativa">
+  <div class="wrap-narrow">
+    <div class="sec-head">
+      <span class="eyebrow">O que sabemos pelo público</span>
+      <h2 class="sec-h2">Os fatos verificáveis</h2>
     </div>
-    <div class="links-row">
+    <div class="dados-grid">
+      <div class="dado"><div class="k">CRM · TEOT</div><div class="v">28078-PR · TEOT 13704</div></div>
+      <div class="dado"><div class="k">Especialidade</div><div class="v">Ortopedia + Med. do Esporte</div></div>
+      <div class="dado"><div class="k">Sub-nicho</div><div class="v">Cirurgia do Joelho</div></div>
+      <div class="dado"><div class="k">Cidade</div><div class="v">Foz do Iguaçu / PR</div></div>
+      <div class="dado"><div class="k">Clínica</div><div class="v">Instituto do Joelho Foz</div></div>
+      <div class="dado"><div class="k">Sócio</div><div class="v">Dr. Luciano Taylor Auriglietti</div></div>
+      <div class="dado"><div class="k">Idiomas</div><div class="v">PT · ES · EN</div></div>
+      <div class="dado"><div class="k">Formação</div><div class="v">R4 Joelho · IAMSPE (referência)</div></div>
+    </div>
+    <div class="sem-call">
+      <h4>Sem call de diagnóstico prévia.</h4>
+      <p>Entrou no pitch do último dia do Desafio. Hoje é a <em>primeira reunião</em> — tudo precisa ser extraído pela primeira vez.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec-perguntas">
+  <div class="wrap-narrow">
+    <div class="sec-head">
+      <span class="eyebrow">Perguntas universais · primeira call</span>
+      <h2 class="sec-h2">O <em>onboarding zero</em></h2>
+    </div>
+    <div class="pergunta-grid">
+      <ol class="pergunta-list">
+        <li>Faturamento médio particular últimos 6 meses?</li>
+        <li>% de consultas que convertem em cirurgia? Artroplastia × artroscopia?</li>
+        <li>Ticket médio: consulta · artroscopia · artroplastia.</li>
+        <li>Quem capta hoje: indicação médica, paciente, IG, Doctoralia, hospital?</li>
+        <li>Volume de pacientes estrangeiros (PY/AR) — explorar a tri-fronteira.</li>
+        <li>Sociedade com Dr. Luciano: como divide pacientes e receita?</li>
+        <li>Quanto roda em ads (se roda)? Quem gerencia?</li>
+      </ol>
+      <ol class="pergunta-list" start="8">
+        <li>Tem time de marketing/agenda? Quem agenda?</li>
+        <li class="ouro">Em qual procedimento quer ser <strong>referência em 12 meses</strong>: artroplastia? medicina do esporte?</li>
+        <li class="ouro">3 maiores <strong>DORES</strong> do paciente 50+ com artrose?</li>
+        <li class="ouro">O que <strong>DIFERENCIA</strong> você dos outros ortopedistas de Foz?</li>
+        <li>Última objeção "tá caro" — o que respondeu?</li>
+        <li class="ouro">De 0 a 10, <strong>conforto cobrando seu preço</strong>. Por que não é 10?</li>
+        <li class="ouro">Onde quer estar em <strong>6 e 12 meses</strong> — faturamento e modelo?</li>
+      </ol>
+    </div>
+    <div class="cards-links">
       <a href="https://www.drwilliantanaka.com/" target="_blank">Site</a>
-      <a href="https://instagram.com/williantnk" target="_blank">IG pessoal</a>
-      <a href="https://instagram.com/institutodojoelhofoz" target="_blank">IG clínica</a>
+      <a href="https://instagram.com/williantnk" target="_blank">IG Pessoal</a>
+      <a href="https://instagram.com/institutodojoelhofoz" target="_blank">IG Clínica</a>
       <a href="https://www.doctoralia.com.br/willian-yuji-kurihara-tanaka/ortopedista-traumatologista-medico-do-esporte/foz-do-iguacu" target="_blank">Doctoralia</a>
     </div>
   </div>
+</section>
+</article>
 
-  <!-- 6. FELIPE -->
-  <div class="card" id="felipe">
-    <div class="card-head">
-      <div class="time-bubble"><div class="h">18</div><div class="min">SEG-18H</div></div>
-      <div class="name-block">
-        <h3>Dr. Felipe de Bulhões Ojeda</h3>
-        <div class="meta">Urologia + Andrologia + Cirurgia Robótica <span>•</span> São Paulo/SP <span>•</span> 202.291-SP · RQE dupla</div>
-        <div class="origin ok" style="margin-top:8px;">CALL DIAGNÓSTICA 06/05 • Mentoria fechada • Recém-formado (Mar/2026)</div>
-      </div>
-      <div class="scorebox">
-        <div class="score">8,5<small>/10</small></div>
-        <span class="tier tier-aguia">Águia em construção</span>
-      </div>
+<div class="divisor"><div class="sep"><span></span>18:00<span></span></div></div>
+
+<!-- ====================================================== -->
+<!-- 6. FELIPE BULHÕES -->
+<!-- ====================================================== -->
+<article id="felipe">
+<section class="hero-cinema" style="--hero-bg: url('imagens/felipe-bulhoes.png');">
+  <div class="hero-cinema-overlay"></div>
+  <div class="hero-cinema-content">
+    <div class="wrap-narrow">
+      <span class="hero-eyebrow gold-eyebrow">18:00 · Domingo 17 · Maio</span>
+      <h1 class="hero-name">Dr. Felipe de Bulhões Ojeda</h1>
+      <p class="hero-spec">Urologia · Cirurgia Geral · 34 anos · acabou residência Mar/2026</p>
+      <p class="hero-local">São Paulo · SP · CRM 202.291-SP · RQE 114019 + 146538</p>
+      <blockquote class="hero-quote"><p>Bateu na cabeça, nas ideias. Era exatamente eu que estava procurando.</p></blockquote>
+      <div class="hero-conduzido"><span class="hero-conduzido-label">call diagnóstica</span> <strong>06 de Maio</strong> · mentoria fechada</div>
     </div>
-    <div class="card-body">
-      <div class="body-left">
-        <div>
-          <div class="section-label">Snapshot</div>
-          <div class="snapshot">
-            <div class="kv"><div class="k">Faturamento atual</div><div class="v">~R$ 25 mil/mês (recém-formado)</div></div>
-            <div class="kv"><div class="k">Renda principal</div><div class="v">Equipe World Docs/Happy Day</div></div>
-            <div class="kv"><div class="k">Consulta</div><div class="v">R$ 800 (1h) — bem posicionado</div></div>
-            <div class="kv"><div class="k">Estrutura</div><div class="v">Coworking Klinov (mudar p/ Átria)</div></div>
-            <div class="kv"><div class="k">Tráfego</div><div class="v">Faz sozinho (Google+Meta+IA)</div></div>
-            <div class="kv"><div class="k">Stack digital</div><div class="v">Site + Newsletter + Threads + IG verificado</div></div>
-          </div>
-          <div class="pills">
-            <span class="pill good">Selo azul aos 1.017 seg</span>
-            <span class="pill good">Duplo RQE raro</span>
-            <span class="pill good">Harvard PPCR + IDOR-SP</span>
-            <span class="pill good">Doctoralia 5,0 / 1.500+ pacientes</span>
-            <span class="pill warn">Aresta indefinida</span>
-            <span class="pill warn">Auto-censura TRH</span>
-          </div>
-        </div>
-        <div>
-          <div class="section-label">Promessas + Decisões (call 06/05)</div>
-          <div class="quote">Mudar para Átria Medical Center (Faria Lima). Postectomia R$ 2-3k → R$ 15-20k em pacote. Nichar em performance peniana (preenchimento, prótese). Curso Marco Túlio R$ 70k (parcelar). Manter World Docs paralelo. Limpar fotos antigas do IG (sem camisa, brindando). Método SIS Paulo Vieira pro emocional.<span class="author">"Vamos pegar um bebê e fazer um monstro velho." — Mateus</span></div>
-        </div>
-        <div>
-          <div class="section-label">3 ações estratégicas (30 dias)</div>
-          <ul class="actions">
-            <li><strong>Forçar definição de aresta única</strong> — quebrar "Tech/Performance/Saúde" genérico. Definir: "Cirurgião da Saúde do Homem Premium em SP" com 2 entregas (Estética Genital Masculina + Check-up Andrológico Premium com TRH compliance-safe).</li>
-            <li><strong>Destravar conteúdo TRH/longevidade</strong> — protocolo CFM-safe. Áudios em 1ª pessoa de paciente (HBA1c, energia, libido) vs promessa médica. Destravar auto-censura = destravar ticket.</li>
-            <li><strong>Produto digital "Check-up do Homem"</strong> — usar selo azul + Harvard + duplo RQE + newsletter. Mix imersão 1 dia + telemedicina + relatório. Ticket R$ 3-8k. Caminho natural pra R$ 80-150k/mês.</li>
-          </ul>
-        </div>
-      </div>
-      <div class="body-right">
-        <div class="questions">
-          <h4>Perguntas-chave (15)</h4>
-          <ol>
-            <li>Limpou as fotos antigas do Instagram (academia, brindando, sem camisa)?</li>
-            <li>Já visitou o Átria Medical Center? Cronograma de mudança do Klinov?</li>
-            <li>Quanto já investiu no curso de Marco Túlio (R$ 70k)? Parcelou?</li>
-            <li>Postectomia novo preço — qual a primeira cobrança planejada?</li>
-            <li>Já começou estudo de mercado em performance peniana (concorrentes em SP)?</li>
-            <li>Continua firme no World Docs/Happy Day? Quantos dias/semana?</li>
-            <li>Em <strong>qual procedimento</strong> quer ser referência em 12m: prótese peniana? Estética genital? TRH? <span class="qstar">⭐ P22</span></li>
-            <li>De 0 a 10, conforto cobrando R$ 15-20k em postectomia? <span class="qstar">⭐ P56</span></li>
-            <li>Auto-censura TRH — o que te impede de falar disso no Instagram hoje?</li>
-            <li>3 maiores DORES dos seus pacientes de andrologia hoje? <span class="qstar">⭐ P41</span></li>
-            <li>Sua paciente que pagou R$ 800 — converteu em procedimento? Por quê sim/não?</li>
-            <li>Já procurou Método SIS Paulo Vieira? Pretende fazer?</li>
-            <li>Bloqueou agenda 06-07/Agosto Alphaville?</li>
-            <li>Caixa pra a mentoria vai aguentar? Algum mês de aperto vislumbrado?</li>
-            <li>Em 12 meses: faturamento sonhado e quanto do tempo no World Docs vs próprio?</li>
-          </ol>
-        </div>
-        <div class="alert">
-          <div class="section-label">Pontos de atenção</div>
-          <ul>
-            <li>Caçula do CPP — 34 anos, recém-formado, sem caixa. Apertar engaja, sufocar perde</li>
-            <li>Rede de suporte zero (sem família, sem esposa) — fragilidade emocional</li>
-            <li>Já investiu pesado em curso de ultrassom antes da CPP. Está esticado financeiramente</li>
-            <li>Compromisso de longo prazo: 1º a entrar quando abrir o próximo nível da mentoria</li>
-          </ul>
-        </div>
-      </div>
+  </div>
+</section>
+
+<section class="sec sec-narrativa">
+  <div class="wrap-narrow">
+    <div class="sec-head">
+      <span class="eyebrow">Quem você é</span>
+      <h2 class="sec-h2">Em uma frase</h2>
     </div>
-    <div class="links-row">
+    <p class="narrativa-text">Recém-formado em Urologia (Rede D'Or, Mar/2026), antes Cirurgia Geral na FMABC. Padrinho: <strong>Dr. Daniel Moser</strong> (Campinas). Faturamento atual de R$ 25 mil/mês vem principalmente da equipe <em>World Docs / Happy Day</em>. Atende em coworking Klinov, cobra R$ 800 a consulta, faz Google Ads + Meta sozinho com IA. Solteiro, sem filhos, pais em MS — sem rede de apoio. Já gastou R$ 16 mil em curso e ultrassom portátil. Selo azul no Instagram aos 1.017 seguidores.</p>
+  </div>
+</section>
+
+<section class="sec sec-descobertas">
+  <div class="wrap-narrow">
+    <div class="sec-head">
+      <span class="eyebrow">O que você disse na call · 06/05</span>
+      <h2 class="sec-h2">Ponto a ponto</h2>
+    </div>
+    <ul class="descoberta-list">
+      <li>Acabou a residência de Urologia em <strong>Março/2026</strong> (Rede D'Or). Cirurgia Geral antes na FMABC.</li>
+      <li>Padrinho: <strong>Dr. Daniel Moser (Campinas)</strong>.</li>
+      <li>Faturamento mensal: <strong>~R$ 25 mil</strong>.</li>
+      <li>Renda principal vem da equipe <strong>World Docs / Happy Day</strong>.</li>
+      <li>Estrutura: <strong>coworking Klinov</strong> (SP capital).</li>
+      <li>Consulta: <strong>R$ 800</strong> · 1 hora.</li>
+      <li>Atendeu <strong>4-5 pacientes particulares</strong> via Doctoralia.</li>
+      <li>Tráfego: faz <strong>Google Ads + Meta Ads sozinho, com IA, "no escuro"</strong>.</li>
+      <li>Solteiro (separou último ano da residência), sem filhos, mora sozinho em SP. Pais em Mato Grosso do Sul.</li>
+      <li>Carro: EcoSport Titanium 2020.</li>
+      <li>Investiu <strong>R$ 6 mil em curso de ultrassom + R$ 10 mil em ultrassom portátil</strong>.</li>
+      <li>Não tem noção de precificação cirúrgica — chutou <strong>R$ 2-3 mil para postectomia</strong>.</li>
+      <li>Marco Túlio (referência prótese peniana) cobra R$ 70 mil por uma semana de imersão.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap-narrow">
+    <div class="sec-head">
+      <span class="eyebrow">Promessas feitas na call</span>
+      <h2 class="sec-h2">O que <em>já foi</em> definido</h2>
+    </div>
+    <ul class="descoberta-list">
+      <li>Mudar para o <strong>Átria Medical Center</strong> (Faria Lima).</li>
+      <li>Postectomia: R$ 2-3 mil → <strong>R$ 15 mil mínimo</strong> com acompanhamento (R$ 20 mil em pacote).</li>
+      <li>Nicho: <strong>performance peniana</strong> (preenchimento, prótese, andrologia).</li>
+      <li>Manter World Docs / Happy Day em paralelo.</li>
+      <li>Limpar fotos antigas do Instagram (academia, brindando).</li>
+      <li>Considerar Método SIS do Paulo Vieira (emocional).</li>
+      <li>Bloqueio 06-07/Agosto Alphaville.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec sec-perguntas">
+  <div class="wrap-narrow">
+    <div class="sec-head">
+      <span class="eyebrow">Perguntas universais · para hoje</span>
+      <h2 class="sec-h2">O que <em>ainda</em> falta perguntar</h2>
+    </div>
+    <div class="pergunta-grid">
+      <ol class="pergunta-list">
+        <li>Limpou as fotos antigas do Instagram?</li>
+        <li>Já visitou o Átria Medical Center? Cronograma de mudança?</li>
+        <li>Pesquisou o curso de Marco Túlio? Como vai financiar?</li>
+        <li>Postectomia com o novo preço — qual a primeira cobrança planejada?</li>
+        <li>Já começou estudo de mercado em performance peniana (concorrentes em SP)?</li>
+        <li>Continua firme no World Docs/Happy Day? Quantos dias/semana?</li>
+        <li class="ouro">Em qual procedimento quer ser <strong>referência em 12 meses</strong>: prótese? estética genital? TRH?</li>
+      </ol>
+      <ol class="pergunta-list" start="8">
+        <li class="ouro">De 0 a 10, <strong>conforto cobrando R$ 15-20 mil em postectomia</strong>.</li>
+        <li>Auto-censura TRH — o que te impede de falar disso no Instagram hoje?</li>
+        <li class="ouro">3 maiores <strong>DORES</strong> do seu paciente de andrologia hoje?</li>
+        <li>3 maiores <strong>OBJEÇÕES</strong> antes de fechar?</li>
+        <li class="ouro">O que <strong>DIFERENCIA</strong> você dos urologistas tradicionais de SP?</li>
+        <li>Já procurou Método SIS do Paulo Vieira? Pretende fazer?</li>
+        <li class="ouro">Onde quer estar em <strong>6 e 12 meses</strong> — faturamento e tempo no World Docs vs próprio?</li>
+      </ol>
+    </div>
+    <div class="cards-links">
       <a href="https://www.instagram.com/drfelipebulhoes/" target="_blank">Instagram</a>
       <a href="https://felipebulhoes.com/" target="_blank">Site</a>
     </div>
   </div>
+</section>
+</article>
 
-  <!-- 7. JULIANA -->
-  <div class="card" id="juliana">
-    <div class="card-head">
-      <div class="time-bubble"><div class="h">19</div><div class="min">SEG-19H</div></div>
-      <div class="name-block">
-        <h3>Dra. Juliana de Paula Machado Henrique</h3>
-        <div class="meta">Cirurgia Geral + Aparelho Digestivo <span>•</span> São Paulo/SP <span>•</span> 120.428-SP / RQE 60.734</div>
-        <div class="origin warn" style="margin-top:8px;">PITCH ÚLTIMO DIA DESAFIO • Sem call prévia • Indicada por Mario Motta • Cleveland Clinic Fellow 2019</div>
-      </div>
-      <div class="scorebox">
-        <div class="score">7,5<small>/10</small></div>
-        <span class="tier tier-aguia">Águia em formação</span>
-      </div>
+<div class="divisor"><div class="sep"><span></span>19:00<span></span></div></div>
+
+<!-- ====================================================== -->
+<!-- 7. JULIANA -->
+<!-- ====================================================== -->
+<article id="juliana">
+<section class="hero-cinema no-image">
+  <div class="hero-cinema-overlay"></div>
+  <div class="hero-cinema-content">
+    <div class="wrap-narrow">
+      <span class="hero-eyebrow gold-eyebrow">19:00 · Domingo 17 · Maio</span>
+      <h1 class="hero-name">Dra. Juliana de Paula Machado Henrique</h1>
+      <p class="hero-spec">Cirurgia Geral · Aparelho Digestivo · Cleveland Clinic Fellow 2019</p>
+      <p class="hero-local">São Paulo · SP · CRM 120.428-SP · RQE 34.907 + 60.734 · FACS</p>
+      <blockquote class="hero-quote"><p>Cleveland Clinic. Sírio. Einstein. Alemão. Mais de mil cirurgias. 702 seguidores.</p></blockquote>
+      <div class="hero-conduzido"><span class="hero-conduzido-label">entrada</span> pelo <strong>pitch do último dia do desafio</strong></div>
     </div>
-    <div class="card-body">
-      <div class="body-left">
-        <div>
-          <div class="section-label">Snapshot</div>
-          <div class="snapshot">
-            <div class="kv"><div class="k">Cirurgias acumuladas</div><div class="v">+1.000</div></div>
-            <div class="kv"><div class="k">Hospitais credenciados</div><div class="v">9 (Sírio + Einstein + Alemão + 6)</div></div>
-            <div class="kv"><div class="k">Vínculo público</div><div class="v">Hospital Heliópolis SUS (>12 anos)</div></div>
-            <div class="kv"><div class="k">Instagram</div><div class="v">@dra.julianahenrique · 702 seg (21 posts em 3 anos)</div></div>
-            <div class="kv"><div class="k">Endereços</div><div class="v">2 (Moema + Jardim Paulista)</div></div>
-            <div class="kv"><div class="k">Idiomas</div><div class="v">PT + EN fluente + ES intermediário</div></div>
-          </div>
-          <div class="pills">
-            <span class="pill good">Cleveland Clinic Florida Fellow 2019</span>
-            <span class="pill good">Fellow ACS (FACS)</span>
-            <span class="pill good">PubMed ativo (paper Cleveland)</span>
-            <span class="pill good">Robótica + minimamente invasiva</span>
-            <span class="pill warn">Iceberg invertido</span>
-            <span class="pill warn">Maturidade digital 2/10</span>
-          </div>
-        </div>
-        <div>
-          <div class="section-label">Dor central (hipótese)</div>
-          <div class="quote">"Tenho currículo de classe mundial mas faturo abaixo do que mereço. Dou plantão no SUS, opero em Sírio mas vivo de plano + indicação. Sei fazer cirurgia robótica, mas não sei vender. Cobro o que cabe e não o que vale."<span class="author">Dor de identidade pura — gap entre o que ela É e o que o mercado vê</span></div>
-        </div>
-        <div>
-          <div class="section-label">3 ações estratégicas (30 dias)</div>
-          <ul class="actions">
-            <li><strong>Recolocar credencial no topo do funil</strong> — bio IG: "Cirurgia Digestiva | Cleveland Clinic Fellow | Sírio-Libanês + Einstein". Capa site com "Fellow ACS" + "Research Fellow Cleveland 2019". 1 reel/sem "pacientes que opero em Sírio/Einstein".</li>
-            <li><strong>Mudar ICP de entrada</strong> — 3 reels/sem refluxo refratário (não básico), 1 reel/sem vesícula complicada (não "5 sintomas de pedra"). Bariátrica + cardio. Ticket sobe R$ 15k → R$ 50k+ via complexidade.</li>
-            <li><strong>Centralizar operação + prova social</strong> — Moema vira principal (Lima Barros = secundário ou desliga). Página depoimentos com 10 cases. 1 estudo caso/mês. Meta: top Google "cirurgia refluxo robótica SP".</li>
-          </ul>
-        </div>
-      </div>
-      <div class="body-right">
-        <div class="questions">
-          <h4>Perguntas-chave (15) — primeira call</h4>
-          <ol>
-            <li>Quanto fatura/mês hoje (privado + SUS)? Quanto vem de plano vs particular?</li>
-            <li>Quantas cirurgias particulares/mês hoje? Ticket médio?</li>
-            <li>Por que 2 endereços? Migrando ou dividida? <span class="qstar">⭐ foco</span></li>
-            <li>Por que Hospital Heliópolis SUS depois de Cleveland Clinic? Vínculo, identidade, segurança? <span class="qstar">⭐ identidade</span></li>
-            <li>O que você queria ter aos 50 anos que ainda não tem?</li>
-            <li>Como te indicaram pra CPP? Conhece Mateus Jerônimo? Mario Motta?</li>
-            <li>Já investiu em marketing antes? Quanto? Resultado?</li>
-            <li>Tem time? Secretária? Assessoria? Quem cuida do IG (21 posts em 3 anos)?</li>
-            <li>Cleveland Clinic — por que escolheu vir embora? Pensa em voltar?</li>
-            <li>Se 24h amanhã você só pudesse fazer 3 cirurgias, quais escolheria? (resposta = ICP real) <span class="qstar">⭐ ICP</span></li>
-            <li>Em <strong>qual procedimento</strong> quer ser referência em 12m? Refluxo robótico? Bariátrica? Oncologia? <span class="qstar">⭐ P22</span></li>
-            <li>De 0 a 10, conforto cobrando seu preço atual? Por que não é 10? <span class="qstar">⭐ P56</span></li>
-            <li>Subdomínio emagrecimento.drajuliana — testou bariátrica? Por que não decolou?</li>
-            <li>Falar de "vender" é tabu pra você como acadêmica formada na USP-RP?</li>
-            <li>Em 12 meses: você se vê como empresária-médica ou médica-do-hospital?</li>
-          </ol>
-        </div>
-        <div class="alert">
-          <div class="section-label">Pontos de atenção</div>
-          <ul>
-            <li><strong>Primeira call</strong> — não houve diagnóstico. Extrair tudo hoje</li>
-            <li><strong>Iceberg invertido extremo:</strong> currículo classe mundial vs IG de 702 com 21 posts em 3 anos</li>
-            <li>Possível resistência ao "vender" — postura acadêmica USP-RP + SUS de 12 anos</li>
-            <li>Indicada por Mario Motta — usar como ponte de confiança</li>
-            <li>Se virar a chave: <strong>case showcase do CPP</strong> (Cleveland Clinic Fellow em SP)</li>
-          </ul>
-        </div>
-      </div>
+  </div>
+</section>
+
+<section class="sec sec-narrativa">
+  <div class="wrap-narrow">
+    <div class="sec-head">
+      <span class="eyebrow">O que sabemos pelo público</span>
+      <h2 class="sec-h2">Os fatos verificáveis</h2>
     </div>
-    <div class="links-row">
+    <div class="dados-grid">
+      <div class="dado"><div class="k">CRM</div><div class="v">120.428-SP</div></div>
+      <div class="dado"><div class="k">RQEs</div><div class="v">34.907 · 60.734</div></div>
+      <div class="dado"><div class="k">Especialidade</div><div class="v">Cirurgia Geral + Ap. Digestivo</div></div>
+      <div class="dado"><div class="k">Graduação</div><div class="v">Lusíada (Santos)</div></div>
+      <div class="dado"><div class="k">Residência</div><div class="v">HC Ribeirão Preto / USP</div></div>
+      <div class="dado"><div class="k">Research Fellow</div><div class="v">Cleveland Clinic Florida (2019)</div></div>
+      <div class="dado"><div class="k">Vínculo público</div><div class="v">Hospital Heliópolis SUS · desde 2014</div></div>
+      <div class="dado"><div class="k">Pratica privada</div><div class="v">Sírio-Libanês · Einstein · Alemão</div></div>
+      <div class="dado"><div class="k">Idiomas</div><div class="v">PT · EN fluente · ES interm.</div></div>
+      <div class="dado"><div class="k">PubMed</div><div class="v">PMID 32782121 (2020)</div></div>
+    </div>
+    <div class="sem-call">
+      <h4>Sem call de diagnóstico prévia.</h4>
+      <p>Entrou no pitch do último dia do Desafio. Hoje é a <em>primeira reunião</em> — tudo precisa ser extraído pela primeira vez.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec-perguntas">
+  <div class="wrap-narrow">
+    <div class="sec-head">
+      <span class="eyebrow">Perguntas universais · primeira call</span>
+      <h2 class="sec-h2">O <em>onboarding zero</em></h2>
+    </div>
+    <div class="pergunta-grid">
+      <ol class="pergunta-list">
+        <li>Quanto fatura/mês hoje (privado + SUS)? Quanto vem de plano vs particular?</li>
+        <li>Quantas cirurgias particulares/mês hoje? Ticket médio?</li>
+        <li>Por que <strong>2 endereços</strong> (Moema + Jardim Paulista)? Migrando ou dividida?</li>
+        <li>Por que Hospital Heliópolis SUS depois de Cleveland Clinic? Vínculo, identidade?</li>
+        <li>O que você queria ter aos 50 anos que ainda não tem?</li>
+        <li>Como te indicaram pra CPP? Conhece Dr. Mario Motta?</li>
+        <li>Já investiu em marketing antes? Quanto? Resultado?</li>
+      </ol>
+      <ol class="pergunta-list" start="8">
+        <li>Tem time? Secretária? Quem cuida do Instagram (21 posts em 3 anos)?</li>
+        <li>Cleveland Clinic — por que escolheu vir embora? Pensa em voltar?</li>
+        <li>Se 24h amanhã você só pudesse fazer 3 cirurgias, quais escolheria? (ICP real)</li>
+        <li class="ouro">Em qual procedimento quer ser <strong>referência em 12 meses</strong>: refluxo robótico? bariátrica? oncologia?</li>
+        <li class="ouro">3 maiores <strong>DORES</strong> do seu paciente cirúrgico hoje?</li>
+        <li class="ouro">O que <strong>DIFERENCIA</strong> você — Cleveland Clinic ou outro fator?</li>
+        <li class="ouro">De 0 a 10, <strong>conforto cobrando seu preço atual</strong>. Por que não é 10?</li>
+        <li class="ouro">Onde quer estar em <strong>6 e 12 meses</strong> — empresária-médica ou médica-do-hospital?</li>
+      </ol>
+    </div>
+    <div class="cards-links">
       <a href="https://www.drajuliana.com.br" target="_blank">Site</a>
       <a href="https://instagram.com/dra.julianahenrique" target="_blank">Instagram</a>
       <a href="https://pubmed.ncbi.nlm.nih.gov/32782121/" target="_blank">Paper Cleveland</a>
       <a href="https://www.researchgate.net/profile/Juliana-Henrique" target="_blank">ResearchGate</a>
     </div>
   </div>
+</section>
+</article>
 
-</div>
-
-<div class="foot">
-  <p><strong>Cockpit Onboarding CPP — 17/05/2026</strong></p>
-  <p style="margin-top:6px;">Dossiês consolidados em 12/05/2026 · Resumos de call 06/05 atualizados em 17/05/2026</p>
-</div>
+<footer style="padding:60px 32px;text-align:center;border-top:1px solid var(--border);color:var(--text-4);font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;background:var(--bg-2)">
+  <p style="color:var(--gold);font-family:var(--serif);font-style:italic;font-size:1.15rem;letter-spacing:0;text-transform:none;margin-bottom:14px">Cirurgião Particular Premium</p>
+  Onboarding · 17 · 05 · 2026 · Roteiro construído a partir das transcrições e dos perfis públicos
+</footer>
 
 </body>
 </html>
